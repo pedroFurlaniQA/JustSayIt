@@ -10,7 +10,7 @@ from pathlib import Path
 from .config import is_windows
 from .i18n import t
 
-SHORTCUT_NAME = "VozCode.lnk"
+SHORTCUT_NAME = "JustSayIt.lnk"
 
 
 def startup_dir() -> Path:
@@ -28,7 +28,7 @@ def launcher() -> tuple[str, str]:
         return sys.executable, "run --quiet"
     pythonw = Path(sys.executable).with_name("pythonw.exe")
     exe = str(pythonw if pythonw.exists() else Path(sys.executable))
-    return exe, "-m vozcode run --quiet"
+    return exe, "-m justsayit run --quiet"
 
 
 def _powershell(script: str) -> tuple[int, str]:
@@ -54,7 +54,7 @@ def install() -> Path:
         f"$s.Arguments = '{arguments}'; "
         f"$s.WorkingDirectory = '{Path.home()}'; "
         "$s.WindowStyle = 7; "
-        "$s.Description = 'VozCode - voice dictation'; "
+        "$s.Description = 'JustSayIt - voice dictation'; "
         "$s.Save()"
     )
     code, output = _powershell(script)

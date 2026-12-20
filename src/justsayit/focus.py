@@ -106,7 +106,7 @@ def focus_window(hwnd: int) -> bool:
 
 
 class ForegroundTracker:
-    """Remembers the last foreground window that is not VozCode itself."""
+    """Remembers the last foreground window that is not JustSayIt itself."""
 
     def __init__(self, interval_s: float = 0.2, own_pid: int | None = None) -> None:
         self.interval_s = interval_s

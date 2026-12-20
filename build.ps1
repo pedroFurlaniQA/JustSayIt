@@ -1,4 +1,4 @@
-# Builds the Windows executable (dist\vozcode\vozcode.exe) and the release zip.
+# Builds the Windows executable (dist\JustSayIt\JustSayIt.exe) and the release zip.
 #
 #   powershell -ExecutionPolicy Bypass -File build.ps1
 #
@@ -25,16 +25,16 @@ if (-not $SkipTests) {
 }
 
 Write-Host "==> Building executable with PyInstaller" -ForegroundColor Cyan
-& $python -m PyInstaller --noconfirm --clean vozcode.spec
+& $python -m PyInstaller --noconfirm --clean justsayit.spec
 
 Write-Host "==> Packaging" -ForegroundColor Cyan
-$zip = "dist\vozcode-windows-x64.zip"
+$zip = "dist\JustSayIt-windows-x64.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path "dist\vozcode\*" -DestinationPath $zip
+Compress-Archive -Path "dist\JustSayIt\*" -DestinationPath $zip
 
 Write-Host ""
 Write-Host "Done:" -ForegroundColor Green
-Write-Host "  dist\vozcode\vozcode.exe"
+Write-Host "  dist\JustSayIt\JustSayIt.exe"
 Write-Host "  $zip"
 Write-Host ""
-Write-Host "Try it: dist\vozcode\vozcode.exe doctor"
+Write-Host "Try it: dist\JustSayIt\JustSayIt.exe doctor"

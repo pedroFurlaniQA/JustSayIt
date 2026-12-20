@@ -1,4 +1,4 @@
-"""VozCode command line interface."""
+"""JustSayIt command line interface."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from .config import DEFAULTS, apply_overrides, config_path, load_config, save_co
 from .i18n import set_language, t
 from .logs import log, set_console
 
-PROG = "vozcode"
+PROG = "JustSayIt"
 
 
 def _common(parser: argparse.ArgumentParser, suppress_defaults: bool = True) -> None:
@@ -103,7 +103,7 @@ def _pre_scan(argv: list[str]) -> tuple[str | None, str | None]:
 
 
 def _init_i18n(config_arg: str | None, ui_arg: str | None) -> None:
-    code = ui_arg or os.environ.get("VOZCODE_UI_LANGUAGE")
+    code = ui_arg or os.environ.get("JUSTSAYIT_UI_LANGUAGE")
     if not code:
         try:
             path = Path(config_arg).expanduser() if config_arg else None

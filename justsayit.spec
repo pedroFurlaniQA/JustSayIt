@@ -1,9 +1,9 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""Build of the VozCode Windows executable (PyInstaller).
+"""Build of the JustSayIt Windows executable (PyInstaller).
 
-    pyinstaller --noconfirm vozcode.spec
+    pyinstaller --noconfirm justsayit.spec
 
-Produces the dist/vozcode folder with vozcode.exe and the DLLs (ctranslate2,
+Produces the dist/JustSayIt folder with JustSayIt.exe and the DLLs (ctranslate2,
 onnxruntime, etc.). The Whisper model is NOT bundled: it is downloaded on the
 first run and stored in the user's Hugging Face cache. Locale catalogs are
 plain Python modules inside the package, so PyInstaller bundles them
@@ -55,7 +55,7 @@ exe = EXE(
     analysis.scripts,
     [],
     exclude_binaries=True,
-    name="vozcode",
+    name="JustSayIt",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -69,5 +69,5 @@ collection = COLLECT(
     analysis.datas,
     strip=False,
     upx=False,
-    name="vozcode",
+    name="JustSayIt",
 )

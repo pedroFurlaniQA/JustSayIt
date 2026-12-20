@@ -27,40 +27,40 @@ jobs:
         run: python -m pytest -q
 
       - name: Build executable
-        run: python -m PyInstaller --noconfirm --clean vozcode.spec
+        run: python -m PyInstaller --noconfirm --clean justsayit.spec
 
       - name: Package
         shell: pwsh
-        run: Compress-Archive -Path "dist/vozcode/*" -DestinationPath "dist/vozcode-windows-x64.zip"
+        run: Compress-Archive -Path "dist/JustSayIt/*" -DestinationPath "dist/JustSayIt-windows-x64.zip"
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/vozcode-windows-x64.zip
+          files: dist/JustSayIt-windows-x64.zip
           generate_release_notes: true
           body: |
             ## Install
 
             **Option 1 — executable**
-            Download `vozcode-windows-x64.zip`, extract it and run:
+            Download `JustSayIt-windows-x64.zip`, extract it and run:
             ```powershell
-            .\vozcode.exe setup
-            .\vozcode.exe run
+            .\JustSayIt.exe setup
+            .\JustSayIt.exe run
             ```
 
             **Option 2 — installer script**
             ```powershell
-            irm https://raw.githubusercontent.com/pedroFurlaniQA/vozcode/main/install.ps1 | iex
+            irm https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/install.ps1 | iex
             ```
 
             **Option 3 — pipx/pip**
             ```powershell
-            pipx install vozcode
-            vozcode setup
-            vozcode run
+            pipx install justsayit
+            JustSayIt setup
+            JustSayIt run
             ```
 
-            `vozcode setup` asks for the interface language, the dictation language and the model quality, then downloads the right Whisper model (English-only `.en` models for English, multilingual models for every other language). The model is downloaded only once.
+            `JustSayIt setup` asks for the interface language, the dictation language and the model quality, then downloads the right Whisper model (English-only `.en` models for English, multilingual models for every other language). The model is downloaded only once.
 
             Docs: [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)

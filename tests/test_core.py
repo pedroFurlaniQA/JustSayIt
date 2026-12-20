@@ -1,8 +1,8 @@
 import numpy as np
 
-from vozcode.asr import clean_text
-from vozcode.audio import EnergyVad, trim_silence
-from vozcode.config import DEFAULTS, apply_overrides, load_config, save_config
+from justsayit.asr import clean_text
+from justsayit.audio import EnergyVad, trim_silence
+from justsayit.config import DEFAULTS, apply_overrides, load_config, save_config
 
 
 def _tone(rate: int, seconds: float, freq: float = 220.0) -> np.ndarray:
@@ -85,7 +85,7 @@ def test_config_coerces_widget_bool(tmp_path):
 
 
 def test_foreground_tracker_ignores_own_windows(monkeypatch):
-    from vozcode import focus
+    from justsayit import focus
 
     seq = iter([111, 222, 333])
     monkeypatch.setattr(focus, "get_foreground", lambda: next(seq))
@@ -94,6 +94,6 @@ def test_foreground_tracker_ignores_own_windows(monkeypatch):
     assert tracker.poll() == 111
     assert tracker.last == 111
     assert tracker.poll() == 222
-    assert tracker.last == 111  # janela do proprio VozCode (widget) e ignorada
+    assert tracker.last == 111  # JustSayIt's own window (the widget) is ignored
     assert tracker.poll() == 333
     assert tracker.last == 333

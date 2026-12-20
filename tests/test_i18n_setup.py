@@ -3,9 +3,9 @@ from collections.abc import Iterator
 
 import pytest
 
-from vozcode import i18n, setup
-from vozcode.config import load_config
-from vozcode.locales import CATALOGS, DICTATION_LANGUAGES, NATIVE_NAMES
+from justsayit import i18n, setup
+from justsayit.config import load_config
+from justsayit.locales import CATALOGS, DICTATION_LANGUAGES, NATIVE_NAMES
 
 
 @pytest.fixture(autouse=True)
@@ -131,7 +131,7 @@ def test_setup_interactive_flow(tmp_path):
 
 
 def test_cli_help_is_localized(monkeypatch, capsys):
-    from vozcode import cli
+    from justsayit import cli
 
     try:
         with pytest.raises(SystemExit) as excinfo:
@@ -145,9 +145,9 @@ def test_cli_help_is_localized(monkeypatch, capsys):
 
 
 def test_cli_env_ui_language(monkeypatch, capsys):
-    from vozcode import cli
+    from justsayit import cli
 
-    monkeypatch.setenv("VOZCODE_UI_LANGUAGE", "de")
+    monkeypatch.setenv("JUSTSAYIT_UI_LANGUAGE", "de")
     try:
         with pytest.raises(SystemExit):
             cli.main(["--help"])
@@ -157,13 +157,13 @@ def test_cli_env_ui_language(monkeypatch, capsys):
 
 
 def test_doctor_reports_english_only_mismatch(tmp_path, monkeypatch, capsys):
-    from vozcode import cli
-    from vozcode.config import DEFAULTS, save_config
+    from justsayit import cli
+    from justsayit.config import DEFAULTS, save_config
 
     path = tmp_path / "config.json"
     cfg = dict(DEFAULTS, ui_language="en", model="small.en", language="pt")
     save_config(cfg, path)
-    monkeypatch.setenv("VOZCODE_CONFIG", str(path))
+    monkeypatch.setenv("JUSTSAYIT_CONFIG", str(path))
     try:
         code = cli.main(["--ui-language", "en", "doctor"])
         output = capsys.readouterr().out

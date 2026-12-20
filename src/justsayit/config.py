@@ -1,4 +1,4 @@
-"""VozCode configuration: defaults, loading, saving and user paths."""
+"""JustSayIt configuration: defaults, loading, saving and user paths."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any
 
 from .i18n import t
 
-APP_NAME = "vozcode"
+APP_NAME = "justsayit"
 
 DEFAULTS: dict[str, Any] = {
     "ui_language": "en",
@@ -68,7 +68,7 @@ def state_dir() -> Path:
 
 
 def config_path() -> Path:
-    override = os.environ.get("VOZCODE_CONFIG")
+    override = os.environ.get("JUSTSAYIT_CONFIG")
     if override:
         return Path(override).expanduser()
     return app_dir() / "config.json"
@@ -112,7 +112,7 @@ def load_config(path: Path | None = None, create: bool = True) -> dict[str, Any]
                     if key in DEFAULTS:
                         cfg[key] = _coerce(key, value)
         except (OSError, json.JSONDecodeError) as exc:
-            print(f"[vozcode] {t('log.config_invalid', path=target, error=exc)}", file=sys.stderr)
+            print(f"[justsayit] {t('log.config_invalid', path=target, error=exc)}", file=sys.stderr)
     elif create:
         try:
             save_config(cfg, target)

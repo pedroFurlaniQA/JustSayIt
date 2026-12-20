@@ -1,7 +1,7 @@
-"""Tiny message catalog for the VozCode interface.
+"""Tiny message catalog for the JustSayIt interface.
 
 English is the source language and the fallback for every missing key.
-Supported locales live in :mod:`vozcode.locales`.
+Supported locales live in :mod:`justsayit.locales`.
 """
 
 from __future__ import annotations

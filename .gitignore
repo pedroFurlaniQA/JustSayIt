@@ -10,7 +10,7 @@ venv/
 .mypy_cache/
 .ruff_cache/
 
-# VozCode runtime
+# JustSayIt runtime
 config.json
 *.log
 *.log.1

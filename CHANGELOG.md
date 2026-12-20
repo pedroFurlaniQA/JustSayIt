@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-20
+
+### Changed
+
+- **Project renamed from VozCode to JustSayIt.** Python package/import name is `justsayit`; the console command is `JustSayIt`; the Windows executable is `JustSayIt.exe` (release asset `JustSayIt-windows-x64.zip`); the build spec is `justsayit.spec`.
+- User folders moved from `%APPDATA%\vozcode` and `%LOCALAPPDATA%\vozcode` to `%APPDATA%\justsayit` and `%LOCALAPPDATA%\justsayit`; the log file is `justsayit.log`; the PATH shim is `JustSayIt.cmd` in `%LOCALAPPDATA%\justsayit\bin`; the autostart shortcut is `JustSayIt.lnk`.
+- Environment variables renamed: `VOZCODE_CONFIG` → `JUSTSAYIT_CONFIG` and `VOZCODE_UI_LANGUAGE` → `JUSTSAYIT_UI_LANGUAGE`.
+- Widget title, `doctor` header, setup banner, autostart description and all five message catalogs now show the JustSayIt name.
+- READMEs, installer, workflows, release notes and repository URLs point to `github.com/pedroFurlaniQA/JustSayIt`.
+- Upgrading from VozCode is a clean install: run `install.ps1` again and remove the old `VozCode.lnk` shortcut and `%LOCALAPPDATA%\vozcode` / `%APPDATA%\vozcode` folders after copying `config.json` if you want to keep your settings.
+
 ## [0.3.0] - 2026-12-20
 
 ### Added

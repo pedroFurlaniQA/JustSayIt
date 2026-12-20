@@ -74,7 +74,7 @@ def _save_pos(x: int, y: int) -> None:
         pass
 
 
-class VozCodeWidget:
+class JustSayItWidget:
     """Floating button drawn with Tkinter (no external images)."""
 
     def __init__(self, root: tk.Tk, dictation: Dictation, cfg: dict[str, Any]) -> None:
@@ -101,7 +101,7 @@ class VozCodeWidget:
     # ------------------------------------------------------------------ window
     def _setup_window(self) -> None:
         root = self.root
-        root.title("VozCode")
+        root.title("JustSayIt")
         root.overrideredirect(True)
         root.attributes("-topmost", True)
         try:
@@ -304,7 +304,7 @@ def run_widget(dictation: Dictation, cfg: dict[str, Any]) -> int:
         log(t("log.tk_missing", error=exc))
         return 2
 
-    widget = VozCodeWidget(root, dictation, cfg)
+    widget = JustSayItWidget(root, dictation, cfg)
     dictation.on_state = widget._set_incoming
     widget._draw()
     if focus.IS_WINDOWS:

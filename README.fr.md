@@ -1,4 +1,4 @@
-# 🎙️ VozCode
+# 🎙️ JustSayIt
 
 **Dictée vocale locale pour Windows, conçue pour [OpenCode](https://opencode.ai).**
 
@@ -11,8 +11,8 @@ Ctrl+Alt+D  →  "refactorise la fonction de connexion et lance les tests"  → 
 (ou cliquez sur le 🎙 flottant → enregistre → colle avec Ctrl+V dans la fenêtre qui était active)
 ```
 
-[![CI](https://github.com/pedroFurlaniQA/vozcode/actions/workflows/ci.yml/badge.svg)](https://github.com/pedroFurlaniQA/vozcode/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/pedroFurlaniQA/vozcode)](https://github.com/pedroFurlaniQA/vozcode/releases)
+[![CI](https://github.com/pedroFurlaniQA/JustSayIt/actions/workflows/ci.yml/badge.svg)](https://github.com/pedroFurlaniQA/JustSayIt/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/pedroFurlaniQA/JustSayIt)](https://github.com/pedroFurlaniQA/JustSayIt/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 [![Windows](https://img.shields.io/badge/platform-Windows-0078D6.svg)](#prérequis)
@@ -21,7 +21,7 @@ Ctrl+Alt+D  →  "refactorise la fonction de connexion et lance les tests"  → 
 
 ## Pourquoi
 
-OpenCode n'a pas de saisie vocale : les pièces jointes audio n'atteignent jamais le modèle et il n'y a pas de bouton microphone. VozCode règle le problème au niveau du système, donc il fonctionne dans OpenCode, les terminaux, les éditeurs et les navigateurs.
+OpenCode n'a pas de saisie vocale : les pièces jointes audio n'atteignent jamais le modèle et il n'y a pas de bouton microphone. JustSayIt règle le problème au niveau du système, donc il fonctionne dans OpenCode, les terminaux, les éditeurs et les navigateurs.
 
 - 🔒 **100 % local** : l'audio ne quitte jamais votre ordinateur. Seul le modèle est téléchargé une fois.
 - ⚡ **Pas de bouton d'arrêt** : le VAD met fin à l'enregistrement au silence.
@@ -43,41 +43,41 @@ OpenCode n'a pas de saisie vocale : les pièces jointes audio n'atteignent jamai
 ### Option 1 — installateur (recommandé)
 
 ```powershell
-git clone https://github.com/pedroFurlaniQA/vozcode.git
-cd vozcode
+git clone https://github.com/pedroFurlaniQA/JustSayIt.git
+cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-Le script crée un environnement isolé dans `%LOCALAPPDATA%\vozcode`, installe le paquet, lance **`vozcode setup`** (langue de l'interface, langue de dictée et modèle Whisper), ajoute la commande `vozcode` au PATH et active le démarrage avec Windows (raccourci par défaut : `Ctrl+Alt+D`).
+Le script crée un environnement isolé dans `%LOCALAPPDATA%\justsayit`, installe le paquet, lance **`JustSayIt setup`** (langue de l'interface, langue de dictée et modèle Whisper), ajoute la commande `JustSayIt` au PATH et active le démarrage avec Windows (raccourci par défaut : `Ctrl+Alt+D`).
 
 Vous pouvez aussi l'exécuter directement depuis GitHub :
 
 ```powershell
-irm https://raw.githubusercontent.com/pedroFurlaniQA/vozcode/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/install.ps1 | iex
 ```
 
 Options de l'installateur : `-Hotkey "ctrl+shift+d"`, `-UiLanguage pt_BR`, `-Language pt`, `-Quality fast|balanced|accurate`, `-Model small`, `-Widget`, `-NoDownload`, `-NoSetup`, `-NoAutostart`, `-NoPath`.
 
 ### Option 2 — exécutable
 
-Téléchargez `vozcode-windows-x64.zip` depuis [Releases](https://github.com/pedroFurlaniQA/vozcode/releases), extrayez-le et lancez :
+Téléchargez `JustSayIt-windows-x64.zip` depuis [Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases), extrayez-le et lancez :
 
 ```powershell
-.\vozcode.exe setup    # choisissez la langue et téléchargez le bon modèle
-.\vozcode.exe run
+.\JustSayIt.exe setup    # choisissez la langue et téléchargez le bon modèle
+.\JustSayIt.exe run
 ```
 
 ### Option 3 — pipx / pip
 
 ```powershell
-pipx install vozcode
-vozcode setup
-vozcode run
+pipx install justsayit
+JustSayIt setup
+JustSayIt run
 ```
 
 ## Setup et langues
 
-`vozcode setup` est un court assistant en CLI (également lancé par `install.ps1`) :
+`JustSayIt setup` est un court assistant en CLI (également lancé par `install.ps1`) :
 
 1. **Langue de l'interface** — English, Português (Brasil), Español, Français ou Deutsch.
 2. **Langue de dictée** — la langue que vous parlerez réellement.
@@ -95,25 +95,25 @@ Whisper transcrit chacune des langues proposées (`en`, `pt`, `es`, `fr`, `de`, 
 Relancez-le à chaque changement de langue, ou passez des options pour les scripts :
 
 ```powershell
-vozcode setup                                   # interactif
-vozcode setup --ui-language fr --language fr --quality accurate
-vozcode setup --language en --quality fast      # tiny.en
-vozcode setup --yes                             # accepte les valeurs par défaut actuelles
-vozcode setup --language pt --no-download       # enregistre seulement les réglages
+JustSayIt setup                                   # interactif
+JustSayIt setup --ui-language fr --language fr --quality accurate
+JustSayIt setup --language en --quality fast      # tiny.en
+JustSayIt setup --yes                             # accepte les valeurs par défaut actuelles
+JustSayIt setup --language pt --no-download       # enregistre seulement les réglages
 ```
 
-Pour traduire une seule exécution sans toucher au config : `vozcode --ui-language fr doctor` ou `VOZCODE_UI_LANGUAGE=fr`.
+Pour traduire une seule exécution sans toucher au config : `JustSayIt --ui-language fr doctor` ou `JUSTSAYIT_UI_LANGUAGE=fr`.
 
 ## Utilisation
 
 ```powershell
-vozcode run          # reste en arrière-plan en attendant le raccourci (Ctrl+Alt+D)
-vozcode widget       # ouvre le widget flottant (cliquer pour dicter et coller)
-vozcode once         # enregistre une phrase, transcrit, colle, puis quitte
-vozcode setup        # choisit la langue interface/dictée et le modèle Whisper
-vozcode devices      # liste les microphones (pour définir "device" dans le config)
-vozcode doctor       # vérifie dépendances, micro, modèle, widget et raccourci
-vozcode config --open
+JustSayIt run          # reste en arrière-plan en attendant le raccourci (Ctrl+Alt+D)
+JustSayIt widget       # ouvre le widget flottant (cliquer pour dicter et coller)
+JustSayIt once         # enregistre une phrase, transcrit, colle, puis quitte
+JustSayIt setup        # choisit la langue interface/dictée et le modèle Whisper
+JustSayIt devices      # liste les microphones (pour définir "device" dans le config)
+JustSayIt doctor       # vérifie dépendances, micro, modèle, widget et raccourci
+JustSayIt config --open
 ```
 
 Pendant l'enregistrement :
@@ -139,24 +139,24 @@ Le widget est un petit bouton toujours visible, dessiné avec Tkinter (sans imag
 Les légendes et le menu suivent la langue de l'interface choisie.
 
 - **Cliquez** pour commencer à dicter ; cliquez de nouveau (ou faites silence) pour arrêter. À la fin, le texte est collé avec `Ctrl+V` dans la fenêtre qui était active avant le clic.
-- **Glissez** pour le déplacer ; la position est enregistrée dans `%LOCALAPPDATA%\vozcode\widget.json`.
+- **Glissez** pour le déplacer ; la position est enregistrée dans `%LOCALAPPDATA%\justsayit\widget.json`.
 - **Clic droit** : enregistrer/arrêter, ouvrir `config.json`, quitter le widget.
 
-Comme le clic retire le focus au terminal, VozCode surveille la dernière fenêtre au premier plan qui n'est pas la sienne, appelle `SetForegroundWindow` pour rendre le focus, puis seulement envoie `Ctrl+V`.
+Comme le clic retire le focus au terminal, JustSayIt surveille la dernière fenêtre au premier plan qui n'est pas la sienne, appelle `SetForegroundWindow` pour rendre le focus, puis seulement envoie `Ctrl+V`.
 
-Pour l'ouvrir avec `vozcode run` (y compris au démarrage automatique) :
+Pour l'ouvrir avec `JustSayIt run` (y compris au démarrage automatique) :
 
 ```powershell
-vozcode config --set widget=true
+JustSayIt config --set widget=true
 # ou, pour une seule fois :
-vozcode run --widget
+JustSayIt run --widget
 ```
 
-> Le widget utilise le Tkinter fourni avec Python sous Windows. Sur une installation minimale sans Tk, utilisez seulement le raccourci global (`vozcode doctor` vous prévient).
+> Le widget utilise le Tkinter fourni avec Python sous Windows. Sur une installation minimale sans Tk, utilisez seulement le raccourci global (`JustSayIt doctor` vous prévient).
 
 ### Avec OpenCode
 
-1. `vozcode run` (ou le démarrage automatique de Windows) et, si vous voulez, `vozcode widget`.
+1. `JustSayIt run` (ou le démarrage automatique de Windows) et, si vous voulez, `JustSayIt widget`.
 2. Ouvrez OpenCode et cliquez dans le prompt.
 3. `Ctrl+Alt+D` (ou clic sur le widget), parlez, attendez le texte.
 4. Relisez et appuyez sur Entrée.
@@ -176,16 +176,16 @@ Chaque dictée devient `opencode run "<texte>"` dans ce dossier.
 
 ## Configuration
 
-Fichier : `%APPDATA%\vozcode\config.json` (créé au premier lancement).
+Fichier : `%APPDATA%\justsayit\config.json` (créé au premier lancement).
 
 | Clé | Défaut | Description |
 | --- | --- | --- |
 | `ui_language` | `en` | Langue de l'interface : `en`, `pt_BR`, `es`, `fr`, `de` ou `auto` (système) |
 | `hotkey` | `ctrl+alt+d` | Raccourci global (syntaxe de la lib `keyboard`) |
 | `suppress_hotkey` | `true` | Empêche le raccourci d'atteindre l'application active |
-| `widget` | `false` | Ouvre le widget flottant avec `vozcode run` |
+| `widget` | `false` | Ouvre le widget flottant avec `JustSayIt run` |
 | `model` | `small.en` | `tiny`, `base`, `small`, `medium`, `large-v3` (+ `.en` pour anglais uniquement) |
-| `language` | `en` | Langue de dictée (`auto` détecte ; voir `vozcode setup`) |
+| `language` | `en` | Langue de dictée (`auto` détecte ; voir `JustSayIt setup`) |
 | `device` | `null` | Microphone (numéro ou nom) |
 | `vad` | `webrtc` | `webrtc` ou `energy` (secours) |
 | `vad_aggressiveness` | `2` | 0–3 ; augmentez-le dans un environnement bruyant |
@@ -201,7 +201,7 @@ Fichier : `%APPDATA%\vozcode\config.json` (créé au premier lancement).
 Définir en ligne de commande :
 
 ```powershell
-vozcode config --set model=medium --set hotkey="ctrl+shift+d"
+JustSayIt config --set model=medium --set hotkey="ctrl+shift+d"
 ```
 
 ## Fonctionnement
@@ -220,15 +220,15 @@ vozcode config --set model=medium --set hotkey="ctrl+shift+d"
 
 | Module | Rôle |
 | --- | --- |
-| `src/vozcode/audio.py` | Capture, VAD WebRTC (secours par énergie), découpe du silence |
-| `src/vozcode/asr.py` | Chargement du modèle et transcription |
-| `src/vozcode/app.py` | État de la dictée (repos/enregistrement/transcription) et bascule |
-| `src/vozcode/setup.py` | Règles langue → modèle Whisper et l'assistant `setup` |
-| `src/vozcode/i18n.py` + `locales/` | Messages traduisibles de l'interface (anglais en secours) |
-| `src/vozcode/output.py` | Collage, saisie, bips et envoi par CLI |
-| `src/vozcode/focus.py` | Retenir la dernière fenêtre externe et rendre le focus avant `Ctrl+V` |
-| `src/vozcode/widget.py` | Widget flottant Tkinter (clic, glisser, menu, états colorés) |
-| `src/vozcode/cli.py` | `run`, `widget`, `once`, `file`, `devices`, `config`, `autostart`, `doctor`, `setup` |
+| `src/justsayit/audio.py` | Capture, VAD WebRTC (secours par énergie), découpe du silence |
+| `src/justsayit/asr.py` | Chargement du modèle et transcription |
+| `src/justsayit/app.py` | État de la dictée (repos/enregistrement/transcription) et bascule |
+| `src/justsayit/setup.py` | Règles langue → modèle Whisper et l'assistant `setup` |
+| `src/justsayit/i18n.py` + `locales/` | Messages traduisibles de l'interface (anglais en secours) |
+| `src/justsayit/output.py` | Collage, saisie, bips et envoi par CLI |
+| `src/justsayit/focus.py` | Retenir la dernière fenêtre externe et rendre le focus avant `Ctrl+V` |
+| `src/justsayit/widget.py` | Widget flottant Tkinter (clic, glisser, menu, états colorés) |
+| `src/justsayit/cli.py` | `run`, `widget`, `once`, `file`, `devices`, `config`, `autostart`, `doctor`, `setup` |
 
 ## Développement
 
@@ -242,7 +242,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # génère le .exe
 
 ## Traductions
 
-- **Interface** : ajoutez `src/vozcode/locales/<code>.py` avec les mêmes clés que `en.py`, enregistrez-le dans `locales/__init__.py` et `i18n.py`. `pytest` vérifie que chaque catalogue a les mêmes clés et variables que l'anglais.
+- **Interface** : ajoutez `src/justsayit/locales/<code>.py` avec les mêmes clés que `en.py`, enregistrez-le dans `locales/__init__.py` et `i18n.py`. `pytest` vérifie que chaque catalogue a les mêmes clés et variables que l'anglais.
 - **Documentation** : copiez `README.md` en `README.<code>.md`, traduisez-le et ajoutez la langue à la liste en haut de tous les README.
 - **Installateur (`install.ps1`)** : en anglais uniquement, comme la plupart des installateurs open source pour Windows.
 
@@ -250,17 +250,17 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # génère le .exe
 
 | Symptôme | Cause probable / solution |
 | --- | --- |
-| Ne colle pas dans OpenCode | Curseur hors du prompt, ou terminal sans `Ctrl+V` : utilisez `shift+insert`/`type`. Si OpenCode tourne en administrateur, VozCode aussi. |
+| Ne colle pas dans OpenCode | Curseur hors du prompt, ou terminal sans `Ctrl+V` : utilisez `shift+insert`/`type`. Si OpenCode tourne en administrateur, JustSayIt aussi. |
 | Le widget colle au mauvais endroit | Le focus revient à la dernière fenêtre active avant le clic ; si elle a été fermée/réduite, le texte arrive dans la fenêtre actuelle. |
-| Le widget ne s'ouvre pas | Tkinter manque dans Python (`vozcode doctor` prévient) ; utilisez le raccourci global ou réinstallez Python avec Tcl/Tk. |
-| N'entend rien | `vozcode devices` puis définissez `device` ; essayez `vad_aggressiveness: 1`. |
+| Le widget ne s'ouvre pas | Tkinter manque dans Python (`JustSayIt doctor` prévient) ; utilisez le raccourci global ou réinstallez Python avec Tcl/Tk. |
+| N'entend rien | `JustSayIt devices` puis définissez `device` ; essayez `vad_aggressiveness: 1`. |
 | Coupe la parole en plein milieu | Augmentez `silence_ms` (p. ex. 1500). |
 | Mots erronés | Utilisez `model: medium` et ajoutez des termes dans `initial_prompt`. |
-| Dictée en français avec des résultats étranges | C'est peut-être un modèle anglais uniquement : lancez `vozcode setup` (ou `vozcode doctor` pour voir l'avertissement). |
-| Le raccourci ne marche pas | Une autre application utilise `Ctrl+Alt+D` ; passez à `ctrl+shift+d` ou `f9` avec `vozcode config --set hotkey=ctrl+shift+d`. |
+| Dictée en français avec des résultats étranges | C'est peut-être un modèle anglais uniquement : lancez `JustSayIt setup` (ou `JustSayIt doctor` pour voir l'avertissement). |
+| Le raccourci ne marche pas | Une autre application utilise `Ctrl+Alt+D` ; passez à `ctrl+shift+d` ou `f9` avec `JustSayIt config --set hotkey=ctrl+shift+d`. |
 | Le premier lancement est lent | C'est le téléchargement unique du modèle Whisper. |
 
-Journal : `%LOCALAPPDATA%\vozcode\vozcode.log`.
+Journal : `%LOCALAPPDATA%\justsayit\justsayit.log`.
 
 ## Feuille de route
 
