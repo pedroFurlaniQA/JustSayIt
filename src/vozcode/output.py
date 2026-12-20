@@ -37,7 +37,7 @@ def beep(cfg: dict[str, Any], kind: str = "start") -> None:
         pass
 
 
-def paste_text(cfg: dict[str, Any], text: str) -> None:
+def paste_text(cfg: dict[str, Any], text: str, restore_hwnd: int | None = None) -> None:
     import keyboard
     import pyperclip
 
@@ -45,9 +45,11 @@ def paste_text(cfg: dict[str, Any], text: str) -> None:
         pyperclip.copy(text)
     except Exception as exc:
         log(f"Area de transferencia indisponivel ({exc}); digitando o texto.")
+        _restore_focus(restore_hwnd)
         keyboard.write(text, delay=0.004)
         return
 
+    _restore_focus(restore_hwnd)
     time.sleep(float(cfg.get("paste_delay_s", 0.25)))
     mode = str(cfg.get("paste_mode", "ctrl+v")).lower()
     if mode == "type":
@@ -56,7 +58,20 @@ def paste_text(cfg: dict[str, Any], text: str) -> None:
         keyboard.send(mode)
 
 
-def deliver(cfg: dict[str, Any], text: str, allow_paste: bool = True) -> None:
+def _restore_focus(hwnd: int | None) -> None:
+    """Devolve o foco para a janela que estava ativa antes do clique no widget."""
+    if not hwnd:
+        return
+    from . import focus
+
+    if focus.focus_window(int(hwnd)):
+        log("Foco devolvido para a janela anterior.")
+        time.sleep(0.12)
+    else:
+        log("Nao consegui devolver o foco; o texto sera colado na janela atual.")
+
+
+def deliver(cfg: dict[str, Any], text: str, allow_paste: bool = True, restore_hwnd: int | None = None) -> None:
     """Envia o texto transcrito para o destino configurado."""
     run_command = cfg.get("run_command")
     if run_command:
@@ -69,5 +84,5 @@ def deliver(cfg: dict[str, Any], text: str, allow_paste: bool = True) -> None:
     if not (allow_paste and cfg.get("paste", True)):
         return
 
-    paste_text(cfg, text)
+    paste_text(cfg, text, restore_hwnd=restore_hwnd)
     log("Texto colado no campo em foco.")

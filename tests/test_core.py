@@ -63,3 +63,31 @@ def test_apply_overrides_coercion():
     assert out["device"] == 3
     assert out["silence_ms"] == 700
     assert out["paste_mode"] == DEFAULTS["paste_mode"]
+
+
+def test_default_hotkey_and_widget():
+    assert DEFAULTS["hotkey"] == "ctrl+alt+d"
+    assert DEFAULTS["widget"] is False
+
+
+def test_config_coerces_widget_bool(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text('{"widget": "true", "silence_ms": "1200"}', encoding="utf-8")
+    loaded = load_config(path, create=False)
+    assert loaded["widget"] is True
+    assert loaded["silence_ms"] == 1200
+
+
+def test_foreground_tracker_ignores_own_windows(monkeypatch):
+    from vozcode import focus
+
+    seq = iter([111, 222, 333])
+    monkeypatch.setattr(focus, "get_foreground", lambda: next(seq))
+    monkeypatch.setattr(focus, "window_pid", lambda hwnd: 999 if hwnd == 222 else 1)
+    tracker = focus.ForegroundTracker(own_pid=999)
+    assert tracker.poll() == 111
+    assert tracker.last == 111
+    assert tracker.poll() == 222
+    assert tracker.last == 111  # janela do proprio VozCode (widget) e ignorada
+    assert tracker.poll() == 333
+    assert tracker.last == 333

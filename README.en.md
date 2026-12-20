@@ -2,10 +2,11 @@
 
 **Local voice dictation for Windows, built for [OpenCode](https://opencode.ai).**
 
-Press a hotkey, speak, and the text lands in the prompt. A **voice-activity detector (VAD)** stops the recording when you pause, **Whisper** transcribes locally (audio never leaves your machine), and the text is pasted into the focused field — ready to review and send.
+Press a hotkey (or click the floating widget), speak, and the text lands in the prompt. A **voice-activity detector (VAD)** stops the recording when you pause, **Whisper** transcribes locally (audio never leaves your machine), and the text is pasted into the focused field — ready to review and send.
 
 ```
-Ctrl+Alt+Space  →  "refactor the login function and run the tests"  →  text in the OpenCode prompt
+Ctrl+Alt+D  →  "refactor the login function and run the tests"  →  text in the OpenCode prompt
+(or click the floating 🎙 widget → records → pastes with Ctrl+V into the window that was active)
 ```
 
 [![CI](https://github.com/pedroFurlaniQA/vozcode/actions/workflows/ci.yml/badge.svg)](https://github.com/pedroFurlaniQA/vozcode/actions/workflows/ci.yml)
@@ -17,6 +18,7 @@ OpenCode has no voice input: audio attachments never reach the model and there i
 
 - 🔒 **Fully local** — the audio never leaves your computer.
 - ⚡ **No stop button** — VAD ends the recording on silence.
+- 🎙 **Optional floating widget** — click to record; when done it restores focus to the previous window and pastes with `Ctrl+V`.
 - 🧠 **Project vocabulary** — `initial_prompt` teaches names like `OpenCode`, `commit`, `deploy`.
 - ⌨️ **Optional OpenCode CLI mode** — send the transcript with `opencode run "<text>"`.
 
@@ -38,14 +40,38 @@ Or grab `vozcode-windows-x64.zip` from [Releases](https://github.com/pedroFurlan
 ## Usage
 
 ```powershell
-vozcode run          # background daemon waiting for the hotkey
+vozcode run          # background daemon waiting for the hotkey (Ctrl+Alt+D)
+vozcode widget       # open the floating widget (click to record and paste)
 vozcode once         # record one utterance, transcribe, paste
 vozcode devices      # list microphones
-vozcode doctor       # check dependencies, mic and hotkey
+vozcode doctor       # check dependencies, mic, widget and hotkey
 vozcode config --open
 ```
 
-Default hotkey: `Ctrl+Alt+Space`. It stops automatically after ~1 s of silence; press the hotkey again to stop immediately.
+Default hotkey: `Ctrl+Alt+D`. It stops automatically after ~1 s of silence; press the hotkey again to stop immediately.
+
+### Floating widget (optional)
+
+A small always-on-top button drawn with Tkinter (no extra dependencies):
+
+| State | Colour | Caption |
+| --- | --- | --- |
+| Ready | blue | — |
+| Recording | red | `gravando...` |
+| Transcribing | amber | `transcrevendo...` |
+| Nothing detected | grey | `nada detectado` |
+
+- **Click** to start recording; click again (or pause) to stop. The transcript is pasted with `Ctrl+V` into the window that was active before the click.
+- **Drag** to move it; the position is saved in `%LOCALAPPDATA%\vozcode\widget.json`.
+- **Right-click** for record/stop, open `config.json`, quit.
+
+Because clicking the widget steals focus from the terminal, VozCode tracks the last foreground window that is not its own, calls `SetForegroundWindow` to give focus back, and only then sends `Ctrl+V`.
+
+Open it together with `vozcode run`:
+
+```powershell
+vozcode config --set widget=true   # or: vozcode run --widget
+```
 
 ### With OpenCode
 
@@ -69,10 +95,10 @@ Each dictation runs `opencode run "<text>"` in `run_cwd`.
 
 ## Configuration
 
-`%APPDATA%\vozcode\config.json` (created on first run). See the table in the [Portuguese README](README.md#configuração) for every key: `hotkey`, `model`, `language`, `device`, `vad_aggressiveness`, `silence_ms`, `start_timeout_s`, `initial_prompt`, `paste_mode`, `beep`, `run_command`, `compute_type`.
+`%APPDATA%\vozcode\config.json` (created on first run). See the table in the [Portuguese README](README.md#configuração) for every key: `hotkey`, `widget`, `model`, `language`, `device`, `vad_aggressiveness`, `silence_ms`, `start_timeout_s`, `initial_prompt`, `paste_mode`, `beep`, `run_command`, `compute_type`.
 
 ```powershell
-vozcode config --set model=medium --set hotkey="ctrl+alt+d"
+vozcode config --set model=medium --set hotkey="ctrl+shift+d"
 ```
 
 ## How it works

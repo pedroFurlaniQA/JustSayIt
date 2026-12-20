@@ -44,6 +44,10 @@ def _build_parser() -> argparse.ArgumentParser:
     run = sub.add_parser("run", help="fica em segundo plano esperando o atalho (padrao)")
     _common(run)
     run.add_argument("--quiet", action="store_true", help="nao imprime no console (so no log)")
+    run.add_argument("--widget", action="store_true", help="abre o widget flutuante junto com o atalho")
+
+    widget = sub.add_parser("widget", help="abre o widget flutuante (clique para gravar e colar)")
+    _common(widget)
 
     once = sub.add_parser("once", help="grava uma fala, transcreve e cola; depois sai")
     _common(once)
@@ -107,22 +111,13 @@ def _check_imports() -> None:
         )
 
 
-def cmd_run(args: argparse.Namespace) -> int:
-    from .app import Dictation
-
-    if getattr(args, "quiet", False):
-        set_console(False)
-    cfg = _cfg(args)
-    _check_imports()
+def _register_hotkey(cfg: dict[str, Any], dictation: Any) -> int | None:
+    """Registra o atalho global. Retorna codigo de erro ou None."""
     try:
         import keyboard
     except Exception as exc:
         log(f"Biblioteca 'keyboard' indisponivel: {exc}")
         return 2
-
-    dictation = Dictation(cfg)
-    dictation.prepare()
-
     hotkey = str(cfg["hotkey"])
     try:
         keyboard.add_hotkey(
@@ -134,15 +129,54 @@ def cmd_run(args: argparse.Namespace) -> int:
     except Exception as exc:
         log(f"Nao consegui registrar o atalho '{hotkey}': {exc}")
         return 2
+    return None
 
-    log(f"VozCode {__version__} pronto. Atalho: {hotkey}")
+
+def cmd_run(args: argparse.Namespace) -> int:
+    from .app import Dictation
+
+    if getattr(args, "quiet", False):
+        set_console(False)
+    cfg = _cfg(args)
+    _check_imports()
+
+    dictation = Dictation(cfg)
+    dictation.prepare()
+    error = _register_hotkey(cfg, dictation)
+    if error:
+        return error
+
+    log(f"VozCode {__version__} pronto. Atalho: {cfg['hotkey']}")
     log("  aperte o atalho e fale; a gravacao para sozinha no silencio.")
     log("  aperte de novo para encerrar na hora. Ctrl+C para sair.")
+
+    if getattr(args, "widget", False) or cfg.get("widget", False):
+        from .widget import run_widget
+
+        return run_widget(dictation, cfg)
+
+    import keyboard
+
     try:
         keyboard.wait()
     except KeyboardInterrupt:
         log("Encerrando.")
     return 0
+
+
+def cmd_widget(args: argparse.Namespace) -> int:
+    from .app import Dictation
+    from .widget import run_widget
+
+    cfg = _cfg(args)
+    _check_imports()
+
+    dictation = Dictation(cfg)
+    dictation.prepare()
+    error = _register_hotkey(cfg, dictation)
+    if error:
+        return error
+    return run_widget(dictation, cfg)
 
 
 def cmd_once(args: argparse.Namespace) -> int:
@@ -271,6 +305,14 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
         ok = False
         print(f"Atalho global: erro ({exc})")
 
+    try:
+        import tkinter
+
+        del tkinter
+        print("Widget flutuante (opcional): ok")
+    except Exception as exc:
+        print(f"Widget flutuante (opcional): indisponivel ({exc})")
+
     print("Resultado:", "tudo pronto." if ok else "corrija os itens acima.")
     return 0 if ok else 1
 
@@ -283,6 +325,7 @@ def main(argv: list[str] | None = None) -> int:
 
     handlers = {
         "run": cmd_run,
+        "widget": cmd_widget,
         "once": cmd_once,
         "file": cmd_file,
         "devices": cmd_devices,

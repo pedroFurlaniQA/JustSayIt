@@ -42,7 +42,7 @@ analysis = Analysis(
     hiddenimports=hiddenimports,
     hookspath=[],
     runtime_hooks=[],
-    excludes=["tkinter", "matplotlib", "IPython", "pytest"],
+    excludes=["matplotlib", "IPython", "pytest"],
     noarchive=False,
 )
 

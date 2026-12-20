@@ -1,6 +1,7 @@
 {
-  "hotkey": "ctrl+alt+space",
+  "hotkey": "ctrl+alt+d",
   "suppress_hotkey": true,
+  "widget": false,
   "model": "small",
   "language": "pt",
   "device": null,

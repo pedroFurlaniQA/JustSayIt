@@ -10,7 +10,7 @@
     powershell -ExecutionPolicy Bypass -File install.ps1
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File install.ps1 -Model medium -Hotkey "ctrl+alt+d" -NoAutostart
+    powershell -ExecutionPolicy Bypass -File install.ps1 -Model medium -Hotkey "ctrl+shift+d" -Widget -NoAutostart
 
 .EXAMPLE
     irm https://raw.githubusercontent.com/pedroFurlaniQA/vozcode/main/install.ps1 | iex
@@ -19,7 +19,8 @@
 param(
     [string]$Model = "small",
     [string]$Language = "pt",
-    [string]$Hotkey = "ctrl+alt+space",
+    [string]$Hotkey = "ctrl+alt+d",
+    [switch]$Widget,
     [switch]$NoAutostart,
     [switch]$NoPath
 )
@@ -96,7 +97,8 @@ if ($LASTEXITCODE -ne 0) {
 Write-Ok "Instalado."
 
 Write-Step "Configurando valores padrao"
-& $python -m vozcode config --set "model=$Model" --set "language=$Language" --set "hotkey=$Hotkey"
+$widgetValue = if ($Widget) { "true" } else { "false" }
+& $python -m vozcode config --set "model=$Model" --set "language=$Language" --set "hotkey=$Hotkey" --set "widget=$widgetValue"
 if ($LASTEXITCODE -ne 0) { Write-Warn "Nao consegui gravar o config; rode 'vozcode config --open' depois." }
 
 if (-not $NoPath) {
@@ -128,6 +130,7 @@ Write-Host "  Atalho:  $Hotkey"
 Write-Host "  Iniciar: vozcode run        (ou: $python -m vozcode run)"
 Write-Host "  Testar:  vozcode once"
 Write-Host "  Ajuda:   vozcode --help"
+Write-Host "  Widget:  vozcode widget   (ou: vozcode config --set widget=true)"
 Write-Host "  Config:  vozcode config --open"
 Write-Host ""
 Write-Host "O modelo '$Model' e baixado no primeiro uso (uma vez so)." -ForegroundColor DarkGray

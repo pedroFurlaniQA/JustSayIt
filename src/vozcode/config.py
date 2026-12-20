@@ -11,8 +11,9 @@ from typing import Any
 APP_NAME = "vozcode"
 
 DEFAULTS: dict[str, Any] = {
-    "hotkey": "ctrl+alt+space",
+    "hotkey": "ctrl+alt+d",
     "suppress_hotkey": True,
+    "widget": False,
     "model": "small",
     "language": "pt",
     "device": None,
