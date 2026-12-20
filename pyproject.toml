@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vozcode"
+version = "0.1.0"
+description = "Local voice dictation with voice-activity detection for Windows, made for the OpenCode terminal"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Pedro Furlani", email = "pedrofurlaniQA@gmail.com" }]
+keywords = [
+  "dictation",
+  "speech-to-text",
+  "whisper",
+  "vad",
+  "voice",
+  "opencode",
+  "windows",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Win32 (MS Windows)",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: Portuguese (Brazilian)",
+  "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+  "Topic :: Utilities",
+]
+dependencies = [
+  "faster-whisper>=1.1",
+  "sounddevice>=0.5",
+  "numpy>=1.26",
+  "webrtcvad-wheels>=2.0.14",
+  "keyboard>=0.13.5",
+  "pyperclip>=1.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pyinstaller>=6.6", "ruff>=0.6"]
+
+[project.scripts]
+vozcode = "vozcode.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/pedroFurlaniQA/vozcode"
+Issues = "https://github.com/pedroFurlaniQA/vozcode/issues"
+Changelog = "https://github.com/pedroFurlaniQA/vozcode/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vozcode"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

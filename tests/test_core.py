@@ -1,0 +1,65 @@
+import numpy as np
+
+from vozcode.asr import clean_text
+from vozcode.audio import EnergyVad, trim_silence
+from vozcode.config import DEFAULTS, apply_overrides, load_config, save_config
+
+
+def _tone(rate: int, seconds: float, freq: float = 220.0) -> np.ndarray:
+    t = np.arange(int(rate * seconds)) / rate
+    return (0.3 * np.sin(2 * np.pi * freq * t)).astype(np.float32)
+
+
+def test_trim_silence_removes_edges():
+    rate = 16000
+    silence = np.zeros(rate, dtype=np.float32)
+    audio = np.concatenate([silence, _tone(rate, 0.5), silence])
+    trimmed = trim_silence(audio, rate, 30)
+    assert len(trimmed) < len(audio)
+    assert 0.4 * rate < len(trimmed) < 1.3 * rate
+
+
+def test_trim_silence_keeps_short_audio():
+    audio = np.zeros(100, dtype=np.float32)
+    assert len(trim_silence(audio, 16000, 30)) == len(audio)
+
+
+def test_clean_text():
+    assert clean_text("  ola ,  mundo !\n") == "ola, mundo!"
+    assert clean_text("") == ""
+
+
+def test_energy_vad_detects_tone():
+    rate = 16000
+    vad = EnergyVad(rate, 30, 2)
+    loud = np.clip(_tone(rate, 0.03) * 3, -1, 1)
+    raw = (loud * 32767).astype("<i2").tobytes()
+    assert vad.is_speech(raw) is True
+
+
+def test_config_roundtrip(tmp_path):
+    path = tmp_path / "config.json"
+    cfg = dict(DEFAULTS)
+    cfg["model"] = "base"
+    cfg["silence_ms"] = 1500
+    save_config(cfg, path)
+    loaded = load_config(path, create=False)
+    assert loaded["model"] == "base"
+    assert loaded["silence_ms"] == 1500
+
+
+def test_config_ignores_unknown_keys(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text('{"model": "tiny", "nao_existe": 1}', encoding="utf-8")
+    loaded = load_config(path, create=False)
+    assert loaded["model"] == "tiny"
+    assert "nao_existe" not in loaded
+
+
+def test_apply_overrides_coercion():
+    cfg = dict(DEFAULTS)
+    out = apply_overrides(cfg, {"language": "auto", "device": "3", "silence_ms": "700", "paste_mode": None})
+    assert out["language"] is None
+    assert out["device"] == 3
+    assert out["silence_ms"] == 700
+    assert out["paste_mode"] == DEFAULTS["paste_mode"]
