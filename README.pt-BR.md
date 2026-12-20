@@ -47,20 +47,21 @@
 
 ---
 
-> **just say it** /dʒʌst seɪ ɪt/ *(inglês: "é só dizer")*: deixe o teclado de lado — aperte um atalho, diga o que quer, faça uma pausa, e o texto está no prompt.
+> **just say it** /dʒʌst seɪ ɪt/ *(inglês: "é só dizer")*: deixe o teclado de lado — aperte um atalho, diga o que quer, faça uma pausa, e o texto está onde você estava digitando.
 
-**Quer ditar no [OpenCode](https://opencode.ai), no terminal, no editor ou em qualquer campo do navegador — sem que sua voz saia do seu PC?**
+**Quer parar de digitar — no chat, no e-mail, nas anotações, nos documentos, no terminal ou em qualquer campo do navegador — sem que sua voz saia do seu PC?**
 
 O `JustSayIt` é uma ferramenta de ditado por voz local para Windows. Ele grava enquanto você fala, para sozinho quando você faz uma pausa, transcreve com Whisper no seu próprio computador e cola o texto no campo em foco — pronto para revisar e enviar. Ele responde a três perguntas:
 
 | Pergunta | Resposta |
 |---|---|
-| **O que faz** | Ouve pelo microfone, detecta o fim da fala (VAD), transcreve localmente com Whisper e cola o texto com `Ctrl+V` (ou envia com `opencode run`). O áudio nunca sai da sua máquina. |
-| **Para que serve** | Ditar prompts, mensagens de commit, issues, respostas de chat e anotações no OpenCode, no terminal, em editores, navegadores e qualquer app com campo de texto. |
-| **Como usar** | Instale com `install.ps1`, com o `.exe` das Releases ou com `pipx install justsayit`; rode `justsayit setup` uma vez; depois aperte `Ctrl+Alt+D`, fale, faça uma pausa e dê Enter. Opcional: `justsayit widget` adiciona um botão flutuante de clicar e ditar. |
+| **O que faz** | Ouve pelo microfone, detecta o fim da fala (VAD), transcreve localmente com Whisper e cola o texto com `Ctrl+V` (ou envia por um comando CLI). O áudio nunca sai da sua máquina. |
+| **Para que serve** | Ditar mensagens, e-mails, anotações, documentos, prompts e mensagens de commit em qualquer app com campo de texto — fale em vez de digitar. |
+| **Como usar** | Instale com `install.ps1`, com o `.exe` das Releases ou com `pipx install justsayit`; rode `justsayit setup` uma vez; depois aperte `Ctrl+Alt+D`, fale e faça uma pausa. Opcional: `justsayit widget` adiciona um botão flutuante que grava e abre uma caixa de vidro para revisar o texto antes de copiar ou colar. |
 
 ## Novidades
 
+- **0.4.5** — o widget agora abre uma **caixa de revisão em vidro líquido** com a transcrição para você editar antes de **Copiar** ou **Colar**. Com o widget desligado, o ditado continua colando automaticamente como antes. O projeto agora é totalmente genérico: fale em vez de digitar, em qualquer app.
 - **0.4.4** — digite o comando em minúsculas: `justsayit setup`, `justsayit run`, `justsayit widget`. A forma com maiúsculas `JustSayIt` continua funcionando.
 - **0.4.3** — o `justsayit setup` agora pergunta o **atalho para começar a gravar** com uma lista de opções (`Ctrl+Alt+D` padrão, `Ctrl+Alt+Space`, `Ctrl+Alt+J`, `Ctrl+Alt+K`, `Ctrl+Alt+U`, `Ctrl+Alt+X`) e mostra o atalho ao terminar. Também dá para passar `--hotkey "ctrl+alt+space"`.
 - **0.4.2** — o setup sempre começa em inglês até você escolher o idioma da interface.
@@ -69,23 +70,23 @@ Veja o [CHANGELOG.md](CHANGELOG.md) para todas as versões.
 
 ## O que faz
 
-Aperte um atalho (ou clique no widget flutuante), fale, e o texto aparece no prompt. Um **detector de atividade de voz (VAD)** encerra a gravação quando você faz uma pausa, o **Whisper** transcreve localmente (o áudio nunca sai da sua máquina) e o texto é colado no campo em foco com `Ctrl+V` — pronto para revisar e enviar.
+Aperte um atalho (ou clique no widget flutuante), fale, e o texto aparece onde você estava digitando. Um **detector de atividade de voz (VAD)** encerra a gravação quando você faz uma pausa e o **Whisper** transcreve localmente (o áudio nunca sai da sua máquina). Com o widget desligado, o texto é colado no campo em foco com `Ctrl+V` — pronto para revisar e enviar; com o widget ligado, abre uma caixa de revisão em vidro para você editar antes.
 
-`Ctrl+Alt+D` → fale → pause → texto no prompt — ou clique no widget 🎙 flutuante, que grava e cola com `Ctrl+V` na janela que estava ativa antes do clique.
+`Ctrl+Alt+D` → fale → pause → texto no campo em foco — ou clique no widget 🎙 flutuante, que grava e depois mostra a transcrição numa caixa editável de vidro líquido.
 
 - 🔒 **100% local** — o áudio nunca sai do seu computador. Só o modelo é baixado uma vez.
 - ⚡ **Sem botão de parar** — o VAD encerra a gravação no silêncio.
-- 🎙 **Widget flutuante opcional** — clique para gravar; ao terminar, ele devolve o foco à janela anterior e cola com `Ctrl+V`.
+- 🎙 **Widget flutuante com pré-visualização editável** — clique para gravar; ao terminar, uma caixa de vidro líquido deixa você corrigir o texto e então **Copiar** ou **Colar** na janela que estava ativa antes do clique.
 - 🌍 **Interface traduzida** — inglês por padrão, com Português (Brasil), Español, Français e Deutsch; o setup escolhe o modelo Whisper certo para o seu idioma.
-- 🧠 **Vocabulário do seu projeto** — `initial_prompt` ensina nomes como `OpenCode`, `commit`, `deploy`.
-- ⌨️ **Modo CLI opcional do OpenCode** — envie a transcrição com `opencode run "<texto>"`.
+- 🧠 **Dica de vocabulário** — `initial_prompt` ajuda o Whisper com nomes e termos que você usa sempre (o padrão é uma frase neutra do dia a dia).
+- ⌨️ **Modo CLI opcional** — envie a transcrição para qualquer comando com `run_command` e `run_cwd`.
 
 ## Para quem é
 
-- **Usuários do OpenCode e de agentes de código com IA** — o OpenCode não tem entrada de voz: anexos de áudio nunca chegam ao modelo e não há botão de microfone. O JustSayIt resolve isso no nível do sistema operacional, então funciona no OpenCode, no terminal, no editor e no navegador.
+- **Quem prefere falar a digitar** — chat, e-mail, anotações, documentos, buscas e formulários: o JustSayIt funciona no nível do sistema operacional, então funciona em qualquer app com campo de texto (navegador, chat, pacote de escritório, editor, terminal).
 - **Desenvolvedores que vivem no terminal** — dite mensagens de commit, descrições de PR, relatos de issue e prompts sem tirar a mão do teclado.
-- **Quem digita o dia inteiro** — atendentes, redatores e quem toma notas podem usar em qualquer app com campo de texto, com uma etapa de revisão antes de enviar.
-- **Quem prefere falar a digitar** — menos teclas e menos esforço no pulso.
+- **Times de suporte, vendas e escritório** — responda clientes e escreva relatórios falando, com uma etapa de revisão antes de enviar.
+- **Quem sofre com esforço no pulso ou LER** — menos teclas e menos digitação.
 - **Quem se preocupa com privacidade** — sem conta, sem chave de API, sem nuvem: o modelo roda no seu PC e o áudio nunca é enviado.
 
 ## Início rápido
@@ -97,8 +98,8 @@ powershell -ExecutionPolicy Bypass -File install.ps1   # instala, roda o justsay
 ```
 
 1. Responda às quatro perguntas do setup: **idioma da interface**, **idioma do ditado**, **atalho** e **qualidade do modelo**.
-2. Abra o OpenCode (ou qualquer app com campo de texto) e clique onde o texto deve entrar.
-3. Aperte `Ctrl+Alt+D`, fale, faça uma pausa de ~1 segundo — revise o texto e dê Enter.
+2. Abra qualquer app com campo de texto (chat, e-mail, anotações, documento, editor, terminal) e clique onde o texto deve entrar.
+3. Com o widget desligado: aperte `Ctrl+Alt+D`, fale, faça uma pausa de ~1 segundo — revise o texto e dê Enter. Com o widget ligado: aperte o atalho ou clique no microfone, edite o texto na caixa de revisão e escolha **Copiar** ou **Colar**.
 
 > Prefere um arquivo só? Baixe `JustSayIt-windows-x64.zip` nas [Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases), extraia e rode `.\JustSayIt.exe setup`, depois `.\JustSayIt.exe run`. Prefere pip? `pipx install justsayit`.
 
@@ -201,22 +202,30 @@ Durante a gravação:
 
 ### Widget flutuante (opcional)
 
-O widget é uma bolinha flutuante sempre visível, desenhada com Tkinter (sem imagens externas nem dependências novas):
+O widget é um cartão de vidro líquido sempre visível, desenhado com Tkinter (sem imagens externas nem dependências novas):
 
-| Estado | Cor | Legenda |
+| Estado | Aparência | Título |
 | --- | --- | --- |
-| Pronto | azul | — |
-| Gravando | vermelho | `gravando...` |
-| Transcrevendo | laranja | `transcrevendo...` |
-| Nada detectado | cinza | `nada detectado` |
+| Pronto | pílula de vidro azul, botão de microfone brilhante | `Pronto` + dica do atalho |
+| Gravando | vidro avermelhado, halo rosa e barras de onda | `Ouvindo…` |
+| Transcrevendo | vidro âmbar, barras âmbar | `Transcrevendo…` |
+| Nada detectado | piscada cinza-ardósia | `Nada detectado` |
+| Revisão | caixa de vidro expandida com texto editável e botões | `Revisar e copiar` |
 
-As legendas e o menu seguem o idioma da interface que você escolheu.
+No Windows 10/11 o cartão pede ao DWM o desfoque acrílico atrás da janela; em outros sistemas (ou se a API não estiver disponível), o gradiente pintado é usado como está. O idioma da interface que você escolheu vale para todos os rótulos.
 
-- **Clique** para começar a gravar; clique de novo (ou faça silêncio) para encerrar. Ao terminar, o texto é colado com `Ctrl+V` na janela que estava ativa antes do clique.
-- **Arraste** para mover; a posição fica salva em `%LOCALAPPDATA%\justsayit\widget.json`.
+- **Clique no microfone** para começar a gravar; clique de novo (ou faça silêncio) para encerrar.
+- Quando a transcrição fica pronta, o widget se expande na **caixa de revisão**: edite o texto à vontade e depois:
+  - **Copiar** — coloca o texto editado na área de transferência e mostra `Copiado!` (a caixa continua aberta).
+  - **Colar** — copia o texto editado, fecha a caixa, devolve o foco à janela que estava ativa antes do clique e envia `Ctrl+V`.
+  - **Gravar de novo** — descarta o rascunho e começa uma nova gravação.
+  - **×** ou `Esc` — fecha a caixa sem copiar.
+- **Arraste** a pílula de vidro ou o cabeçalho da caixa de revisão para mover; a posição fica salva em `%LOCALAPPDATA%\justsayit\widget.json`.
 - **Botão direito**: gravar/parar, abrir `config.json`, sair do widget.
 
-Como funciona o foco: clicar no widget tira o foco do terminal. O JustSayIt monitora a janela em primeiro plano (ignorando as próprias janelas) e, antes de colar, chama `SetForegroundWindow` para devolver o foco ao OpenCode/editor/navegador e só então envia o `Ctrl+V`.
+Como funciona o foco: clicar no widget tira o foco do app que você estava usando. O JustSayIt monitora a janela em primeiro plano (ignorando as próprias janelas) e, antes de colar, chama `SetForegroundWindow` para devolver o foco ao app anterior e só então envia o `Ctrl+V`.
+
+Com o widget **desligado** (o padrão) nada muda: o atalho grava, para no silêncio e cola na hora.
 
 Para abrir junto com o `justsayit run` (inclusive no início automático):
 
@@ -228,25 +237,26 @@ justsayit run --widget
 
 > O widget usa o Tkinter que já vem com o Python do Windows. Em instalações mínimas sem Tk, use só o atalho global (o `justsayit doctor` avisa).
 
-### Com o OpenCode
+### Em qualquer app
 
 1. `justsayit run` (ou o início automático do Windows) e, se quiser, `justsayit widget`.
-2. Abra o OpenCode e clique no prompt.
-3. `Ctrl+Alt+D` (ou clique no widget), fale, espere o texto aparecer.
-4. Revise e dê Enter.
+2. Abra qualquer app com campo de texto — chat, e-mail, anotações, documento, editor, navegador, terminal — e clique onde o texto deve entrar.
+3. Com o widget desligado: aperte `Ctrl+Alt+D`, fale, espere o texto aparecer.
+4. Com o widget ligado: aperte `Ctrl+Alt+D` ou clique no microfone, edite o texto na caixa de revisão e escolha **Copiar** ou **Colar**.
+5. Revise e envie.
 
-O OpenCode usa `Ctrl+V` para colar (`prompt.paste`), então o texto entra como uma colagem normal. Se o seu terminal não aceitar, use `"paste_mode": "shift+insert"` ou `"type"`.
+A maioria dos apps aceita `Ctrl+V` para colar. Se algum app ou terminal não aceitar, use `"paste_mode": "shift+insert"` ou `"type"`. No Windows, se o app de destino roda como administrador, o JustSayIt também precisa rodar como administrador.
 
 ### Enviar direto por CLI
 
 ```json
 {
-  "run_command": "opencode run",
+  "run_command": "python C:\\path\\to\\my_script.py",
   "run_cwd": "C:\\path\\to\\your\\project"
 }
 ```
 
-Cada ditado vira uma chamada `opencode run "<texto>"` na pasta indicada.
+Cada ditado acrescenta o texto como último argumento desse comando na pasta indicada — use para o seu próprio script de notas, um app de tarefas ou qualquer CLI.
 
 ## Configuração
 
@@ -266,10 +276,10 @@ Arquivo: `%APPDATA%\justsayit\config.json` (criado no primeiro uso).
 | `silence_ms` | `1000` | Silêncio que encerra a fala |
 | `start_timeout_s` | `6` | Tempo esperando você começar a falar |
 | `max_record_s` | `120` | Duração máxima de uma gravação |
-| `initial_prompt` | termos técnicos | Vocabulário que ajuda o Whisper |
+| `initial_prompt` | frase neutra do dia a dia | Vocabulário que ajuda o Whisper com nomes e termos que você usa sempre |
 | `paste_mode` | `ctrl+v` | `ctrl+v`, `shift+insert` ou `type` |
 | `beep` | `true` | Bipes de feedback |
-| `run_command` / `run_cwd` | `null` | Enviar por CLI em vez de colar |
+| `run_command` / `run_cwd` | `null` | Enviar por um comando CLI (texto acrescentado como último argumento) |
 | `compute_type` | `int8` | `int8` (CPU), `float16`/`int8_float16` (GPU) |
 
 Definir pela linha de comando:
@@ -289,7 +299,7 @@ justsayit config --set model=medium --set hotkey="ctrl+shift+d"
                                                                     ↓
                                                      ┌────────────────────────────┐
                                                      │ paste (pyperclip + Ctrl+V) │
-                                                     │ or opencode run "<text>"   │
+                                                     │ or any CLI command         │
                                                      └────────────────────────────┘
 ```
 
@@ -297,12 +307,12 @@ justsayit config --set model=medium --set hotkey="ctrl+shift+d"
 | --- | --- |
 | `src/justsayit/audio.py` | Captura, VAD WebRTC (com reserva por energia), corte de silêncio |
 | `src/justsayit/asr.py` | Carregamento do modelo e transcrição |
-| `src/justsayit/app.py` | Estado do ditado (ocioso/gravando/transcrevendo) e alternância |
+| `src/justsayit/app.py` | Estado do ditado (ocioso/gravando/transcrevendo) e gancho de pré-visualização |
 | `src/justsayit/setup.py` | Regras idioma → modelo Whisper e o assistente `setup` |
 | `src/justsayit/i18n.py` + `locales/` | Mensagens traduzíveis da interface (inglês como reserva) |
 | `src/justsayit/output.py` | Colagem, digitação, bipes e envio por CLI |
 | `src/justsayit/focus.py` | Lembrar a última janela externa e devolver o foco antes do `Ctrl+V` |
-| `src/justsayit/widget.py` | Widget flutuante em Tkinter (clique, arrastar, menu, estados por cor) |
+| `src/justsayit/widget.py` | Widget de vidro líquido em Tkinter: clique/arrastar/menu, caixa de revisão com texto editável, Copiar/Colar |
 | `src/justsayit/cli.py` | `run`, `widget`, `once`, `file`, `devices`, `config`, `autostart`, `doctor`, `setup` |
 
 ## Desenvolvimento
@@ -327,8 +337,9 @@ O `tests/test_readme.py` mantém a documentação em sincronia: toda tradução 
 
 | Sintoma | Causa provável / solução |
 | --- | --- |
-| Não cola no OpenCode | Cursor fora do prompt, ou terminal sem `Ctrl+V`: use `shift+insert`/`type`. Se o OpenCode roda como administrador, o JustSayIt também precisa. |
-| Widget cola no lugar errado | O foco volta para a última janela ativa antes do clique; se ela foi fechada/minimizada, o texto cai na janela atual. |
+| Não cola no app em foco | Cursor fora do campo de texto, ou app/terminal sem `Ctrl+V`: use `shift+insert`/`type`. Se o app de destino roda como administrador, o JustSayIt também precisa. |
+| Widget cola no lugar errado | O foco volta para a última janela ativa antes do clique; se ela foi fechada/minimizada, o texto cai na janela atual. Com o widget ligado, confira o texto na caixa de revisão antes de clicar em Colar. |
+| A transcrição veio com erro | Com o widget ligado, edite na caixa de revisão antes de Copiar/Colar. Senão, use um modelo maior ou inclua termos em `initial_prompt`. |
 | Widget não abre | Falta Tkinter no Python (`justsayit doctor` avisa); use o atalho global ou reinstale o Python com Tcl/Tk. |
 | Não ouve nada | `justsayit devices` e defina `device`; teste `vad_aggressiveness: 1`. |
 | Corta a fala no meio | Aumente `silence_ms` (ex.: 1500). |
@@ -342,6 +353,7 @@ Log: `%LOCALAPPDATA%\justsayit\justsayit.log`.
 ## Roadmap
 
 - [x] Widget flutuante clicável, com estados por cor e restauração de foco antes do `Ctrl+V`
+- [x] Caixa de revisão em vidro líquido no widget: editar a transcrição e então Copiar ou Colar (com o widget desligado continua colando sozinho)
 - [x] Traduções da interface (English, Português, Español, Français, Deutsch) e escolha do modelo Whisper pelo idioma
 - [ ] Janela de preferências (microfone, atalho, modelo) sem editar JSON
 - [ ] Suporte a push-to-talk (segurar o atalho)

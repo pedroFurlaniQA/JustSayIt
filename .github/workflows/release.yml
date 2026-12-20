@@ -108,6 +108,13 @@ jobs:
 
             `justsayit setup` asks for the interface language, the dictation language, the recording hotkey and the model quality, then downloads the right Whisper model (English-only `.en` models for English, multilingual models for every other language). The model is downloaded only once.
 
+            ## What's new in 0.4.5
+
+            - **Liquid-glass review box in the floating widget**: after transcribing, the widget expands into a frosted-glass card with the transcript in an editable field. Fix words, then **Copy** to the clipboard, **Paste** (restores focus to the previous window and sends `Ctrl+V`), **Record again**, or close with `×`/`Esc`.
+            - The compact widget is now a glass pill with a glossy mic button, status title/subtitle, animated waveform bars and a pulsing halo while recording.
+            - With the widget **off**, dictation keeps the exact same flow as before: auto-stop on silence and immediate paste.
+            - **Generic, everyday positioning**: "speak instead of typing" for chat, email, notes, documents, editors and terminals — no product-specific wording, and the default `initial_prompt` is a neutral everyday sentence.
+
             ## What's new in 0.4.4
 
             - Type the command in lowercase: `justsayit setup`, `justsayit run`, `justsayit widget`. The capitalized `JustSayIt` still works.

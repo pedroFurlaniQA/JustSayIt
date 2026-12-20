@@ -23,10 +23,18 @@ ERROR = "error"
 class Dictation:
     """Dictation state. Call :meth:`toggle` from the hotkey or the widget."""
 
-    def __init__(self, cfg: dict[str, Any], on_state: Callable[[str], None] | None = None) -> None:
+    def __init__(
+        self,
+        cfg: dict[str, Any],
+        on_state: Callable[[str], None] | None = None,
+        on_result: Callable[[str, int | None], bool] | None = None,
+    ) -> None:
         self.cfg = cfg
         self.transcriber = Transcriber(cfg)
         self.on_state = on_state
+        # Optional preview hook (the widget): receives the transcript and returns
+        # True when it took over delivery (editing before copy/paste).
+        self.on_result = on_result
         self.busy = False
         self.stop_event = threading.Event()
         self._lock = threading.Lock()
@@ -70,7 +78,14 @@ class Dictation:
         try:
             text = self.transcriber.transcribe(audio)
             if text:
-                deliver(self.cfg, text, allow_paste=allow_paste, restore_hwnd=restore_hwnd)
+                handled = False
+                if self.on_result is not None:
+                    try:
+                        handled = bool(self.on_result(text, restore_hwnd))
+                    except Exception:
+                        handled = False
+                if not handled:
+                    deliver(self.cfg, text, allow_paste=allow_paste, restore_hwnd=restore_hwnd)
                 beep(self.cfg, "done")
             else:
                 beep(self.cfg, "error")

@@ -95,6 +95,72 @@ def test_config_coerces_widget_bool(tmp_path):
     assert loaded["silence_ms"] == 1200
 
 
+def test_on_result_hook_takes_over_delivery(monkeypatch):
+    from justsayit import app as app_mod
+
+    cfg = dict(DEFAULTS, beep=False, paste=False)
+    delivered = []
+    monkeypatch.setattr(app_mod, "record_audio", lambda cfg, stop: (np.zeros(1600, dtype=np.float32), True))
+    monkeypatch.setattr(app_mod, "beep", lambda *args, **kwargs: None)
+    monkeypatch.setattr(app_mod, "deliver", lambda *args, **kwargs: delivered.append((args, kwargs)))
+    dictation = app_mod.Dictation(cfg)
+    monkeypatch.setattr(dictation, "prepare", lambda: None)
+    monkeypatch.setattr(dictation.transcriber, "transcribe", lambda audio: "hello world")
+    results = []
+
+    def on_result(text, hwnd):
+        results.append((text, hwnd))
+        return True
+
+    dictation.on_result = on_result
+    assert dictation.listen(restore_hwnd=123) == "hello world"
+    assert results == [("hello world", 123)]
+    assert delivered == []
+
+
+def test_without_on_result_dictation_still_autopastes(monkeypatch):
+    from justsayit import app as app_mod
+
+    cfg = dict(DEFAULTS, beep=False, paste=True)
+    delivered = []
+    monkeypatch.setattr(app_mod, "record_audio", lambda cfg, stop: (np.zeros(1600, dtype=np.float32), True))
+    monkeypatch.setattr(app_mod, "beep", lambda *args, **kwargs: None)
+    monkeypatch.setattr(app_mod, "deliver", lambda *args, **kwargs: delivered.append((args, kwargs)))
+    dictation = app_mod.Dictation(cfg)
+    monkeypatch.setattr(dictation, "prepare", lambda: None)
+    monkeypatch.setattr(dictation.transcriber, "transcribe", lambda audio: "hello world")
+    assert dictation.listen(restore_hwnd=9) == "hello world"
+    assert len(delivered) == 1
+    assert delivered[0][0][1] == "hello world"
+    assert delivered[0][1]["restore_hwnd"] == 9
+
+
+def test_on_result_failure_falls_back_to_delivery(monkeypatch):
+    from justsayit import app as app_mod
+
+    cfg = dict(DEFAULTS, beep=False, paste=True)
+    delivered = []
+    monkeypatch.setattr(app_mod, "record_audio", lambda cfg, stop: (np.zeros(1600, dtype=np.float32), True))
+    monkeypatch.setattr(app_mod, "beep", lambda *args, **kwargs: None)
+    monkeypatch.setattr(app_mod, "deliver", lambda *args, **kwargs: delivered.append((args, kwargs)))
+    dictation = app_mod.Dictation(cfg)
+    monkeypatch.setattr(dictation, "prepare", lambda: None)
+    monkeypatch.setattr(dictation.transcriber, "transcribe", lambda audio: "hello")
+    dictation.on_result = lambda text, hwnd: False
+    assert dictation.listen() == "hello"
+    assert len(delivered) == 1
+
+
+def test_generic_default_prompt_and_widget_helpers():
+    from justsayit import widget
+
+    assert "opencode" not in str(DEFAULTS["initial_prompt"]).lower()
+    assert widget._pretty_hotkey("ctrl+alt+d") == "Ctrl+Alt+D"
+    points = widget._round_points(0, 0, 100, 40, 20)
+    assert len(points) == 24
+    assert widget._mix("#000000", "#ffffff", 0.5) == "#808080"
+
+
 def test_foreground_tracker_ignores_own_windows(monkeypatch):
     from justsayit import focus
 

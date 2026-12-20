@@ -31,7 +31,7 @@ DEFAULTS: dict[str, Any] = {
     "beam_size": 5,
     "whisper_device": "cpu",
     "compute_type": "int8",
-    "initial_prompt": "OpenCode, commit, deploy, pull request, terminal.",
+    "initial_prompt": "Hello, thank you for the message. Please send the report by Friday.",
     "paste": True,
     "paste_mode": "ctrl+v",
     "paste_delay_s": 0.25,

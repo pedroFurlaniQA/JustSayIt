@@ -1,8 +1,8 @@
 """Windows window integration: restore focus before pasting.
 
 When dictation is triggered by the floating widget, the click steals focus
-from the terminal. Before sending Ctrl+V we must give focus back to the window
-that was active (OpenCode, the editor, the browser...).
+from the target app. Before sending Ctrl+V we must give focus back to the
+window that was active (editor, browser, chat, terminal...).
 """
 
 from __future__ import annotations

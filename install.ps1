@@ -58,7 +58,7 @@ function Find-Python {
 }
 
 Write-Host ""
-Write-Host "JustSayIt - local voice dictation for OpenCode" -ForegroundColor White
+Write-Host "JustSayIt - local voice dictation: speak instead of typing" -ForegroundColor White
 Write-Host ""
 
 $root = Join-Path $env:LOCALAPPDATA "justsayit"

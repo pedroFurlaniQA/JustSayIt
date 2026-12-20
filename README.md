@@ -47,18 +47,19 @@
 
 > **just say it** /dʒʌst seɪ ɪt/ *(phrase)*: skip the keyboard — press a hotkey, say what you mean, pause, and your words are in the prompt.
 
-**Want to dictate into [OpenCode](https://opencode.ai), your terminal, your editor or any browser field — without your voice ever leaving your PC?**
+**Want to stop typing — in chat, email, notes, documents, your terminal or any browser field — without your voice ever leaving your PC?**
 
 `JustSayIt` is a local voice-dictation tool for Windows. It records while you speak, stops by itself when you pause, transcribes with Whisper on your own computer and pastes the text into the focused field — ready to review and send. It answers three questions:
 
 | Question | Answer |
 |---|---|
-| **What it does** | Listens through your microphone, detects the end of your speech (VAD), transcribes locally with Whisper and pastes the text with `Ctrl+V` (or sends it with `opencode run`). The audio never leaves your machine. |
-| **What it is for** | Dictating prompts, commit messages, issues, chat replies and notes into OpenCode, terminals, editors, browsers and any app with a text field. |
-| **How to use it** | Install with `install.ps1`, the `.exe` from Releases or `pipx install justsayit`; run `justsayit setup` once; then press `Ctrl+Alt+D`, speak, pause and press Enter. Optional: `justsayit widget` adds a floating click-to-dictate button. |
+| **What it does** | Listens through your microphone, detects the end of your speech (VAD), transcribes locally with Whisper and pastes the text with `Ctrl+V` (or sends it through a CLI command). The audio never leaves your machine. |
+| **What it is for** | Dictating messages, emails, notes, documents, prompts and commit messages into any app with a text field — speak instead of typing. |
+| **How to use it** | Install with `install.ps1`, the `.exe` from Releases or `pipx install justsayit`; run `justsayit setup` once; then press `Ctrl+Alt+D`, speak and pause. Optional: `justsayit widget` adds a floating button that records and opens a glass review box to edit the text before copying or pasting. |
 
 ## What's new
 
+- **0.4.5** — the widget now opens a **liquid-glass review box** with the transcript so you can edit it before **Copy** or **Paste**. With the widget off, dictation keeps auto-pasting as before. The project is now fully generic: speak instead of typing, in any app.
 - **0.4.4** — type the command in lowercase: `justsayit setup`, `justsayit run`, `justsayit widget`. The capitalized `JustSayIt` still works.
 - **0.4.3** — `justsayit setup` now asks for the **recording hotkey** with a list of options (`Ctrl+Alt+D` default, `Ctrl+Alt+Space`, `Ctrl+Alt+J`, `Ctrl+Alt+K`, `Ctrl+Alt+U`, `Ctrl+Alt+X`) and shows it when setup finishes. You can also pass `--hotkey "ctrl+alt+space"`.
 - **0.4.2** — setup always starts in English until you choose the interface language.
@@ -67,23 +68,23 @@ See [CHANGELOG.md](CHANGELOG.md) for every release.
 
 ## What it does
 
-Press a hotkey (or click the floating widget), speak, and the text lands in the prompt. A **voice-activity detector (VAD)** stops the recording when you pause, **Whisper** transcribes locally (audio never leaves your machine), and the text is pasted into the focused field with `Ctrl+V` — ready to review and send.
+Press a hotkey (or click the floating widget), speak, and the text lands where you were typing. A **voice-activity detector (VAD)** stops the recording when you pause and **Whisper** transcribes locally (audio never leaves your machine). With the widget off the text is pasted into the focused field with `Ctrl+V` — ready to review and send; with the widget on it opens a glass review box so you can edit it first.
 
-`Ctrl+Alt+D` → speak → pause → text in the prompt — or click the floating 🎙 widget, which records and pastes with `Ctrl+V` into the window that was active before the click.
+`Ctrl+Alt+D` → speak → pause → text in the focused field — or click the floating 🎙 widget, which records and then shows the transcript in an editable liquid-glass box.
 
 - 🔒 **Fully local** — the audio never leaves your computer. Only the model is downloaded once.
 - ⚡ **No stop button** — VAD ends the recording on silence.
-- 🎙 **Optional floating widget** — click to record; when done it restores focus to the previous window and pastes with `Ctrl+V`.
+- 🎙 **Floating widget with editable preview** — click to record; when done, a liquid-glass box lets you fix the text, then **Copy** it or **Paste** it into the window that was active before the click.
 - 🌍 **Translated interface** — English by default, with Português (Brasil), Español, Français and Deutsch; setup picks the right Whisper model for your language.
-- 🧠 **Project vocabulary** — `initial_prompt` teaches names like `OpenCode`, `commit`, `deploy`.
-- ⌨️ **Optional OpenCode CLI mode** — send the transcript with `opencode run "<text>"`.
+- 🧠 **Vocabulary hint** — `initial_prompt` helps Whisper with names and terms you use often (the default is a neutral everyday sentence).
+- ⌨️ **Optional CLI mode** — send the transcript to any command with `run_command` and `run_cwd`.
 
 ## Who it is for
 
-- **OpenCode and AI coding-agent users** — OpenCode has no voice input: audio attachments never reach the model and there is no microphone button. JustSayIt solves it at the OS level, so it works in OpenCode, terminals, editors and browsers.
+- **Anyone who would rather speak than type** — chat, email, notes, documents, search boxes and forms: JustSayIt works at the OS level, so it works in any app with a text field (browser, chat, office suite, editor, terminal).
 - **Developers who live in the terminal** — dictate commit messages, PR descriptions, issue reports and prompts without switching to the mouse.
-- **Anyone who types all day** — support agents, writers and note-takers can use it in any app with a text field, with a review step before sending.
-- **People who prefer speaking to typing** — fewer keystrokes and less wrist strain.
+- **Support, sales and office teams** — reply to customers and write reports by talking, with a review step before sending.
+- **People with wrist strain or RSI** — fewer keystrokes and less typing.
 - **Privacy-minded users** — no account, no API key, no cloud: the model runs on your PC and the audio is never uploaded.
 
 ## Quick start
@@ -95,8 +96,8 @@ powershell -ExecutionPolicy Bypass -File install.ps1   # installs, runs justsayi
 ```
 
 1. Answer the four setup questions: **interface language**, **dictation language**, **hotkey** and **model quality**.
-2. Open OpenCode (or any app with a text field) and click where the text should go.
-3. Press `Ctrl+Alt+D`, speak, pause for ~1 second — review the text and press Enter.
+2. Open any app with a text field (chat, email, notes, document, editor, terminal) and click where the text should go.
+3. With the widget off: press `Ctrl+Alt+D`, speak, pause for ~1 second — review the text and press Enter. With the widget on: press the hotkey or click the mic, then edit the text in the review box and choose **Copy** or **Paste**.
 
 > Prefer a single file? Download `JustSayIt-windows-x64.zip` from [Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases), extract it and run `.\JustSayIt.exe setup`, then `.\JustSayIt.exe run`. Prefer pip? `pipx install justsayit`.
 
@@ -199,22 +200,30 @@ During recording:
 
 ### Floating widget (optional)
 
-The widget is a small always-visible button drawn with Tkinter (no external images or new dependencies):
+The widget is an always-visible liquid-glass card drawn with Tkinter (no external images or new dependencies):
 
-| State | Colour | Caption |
+| State | Look | Title |
 | --- | --- | --- |
-| Ready | blue | — |
-| Recording | red | `recording...` |
-| Transcribing | amber | `transcribing...` |
-| Nothing detected | grey | `nothing detected` |
+| Ready | blue glass pill, glossy mic button | `Ready` + hotkey hint |
+| Recording | red-tinted glass, pink halo and waveform bars | `Listening…` |
+| Transcribing | amber-tinted glass, amber bars | `Transcribing…` |
+| Nothing detected | slate grey flash | `Nothing detected` |
+| Review | expanded glass box with editable text and buttons | `Review & copy` |
 
-Captions and the menu follow the interface language you chose.
+On Windows 10/11 the card asks DWM for acrylic blur behind the window; elsewhere (or if the API is unavailable) the painted gradient is used as-is. The interface language you chose is used for every label.
 
-- **Click** to start recording; click again (or pause) to stop. The transcript is pasted with `Ctrl+V` into the window that was active before the click.
-- **Drag** to move it; the position is saved in `%LOCALAPPDATA%\justsayit\widget.json`.
+- **Click the mic** to start recording; click again (or pause) to stop.
+- When the transcript is ready, the widget expands into the **review box**: edit the text freely, then:
+  - **Copy** — puts the edited text on the clipboard and shows `Copied!` (the box stays open).
+  - **Paste** — copies the edited text, closes the box, restores focus to the window that was active before the click and sends `Ctrl+V`.
+  - **Record again** — discards the draft and starts a new recording.
+  - **×** or `Esc` — closes the box without copying.
+- **Drag** the glass pill or the review-box header to move it; the position is saved in `%LOCALAPPDATA%\justsayit\widget.json`.
 - **Right-click** for record/stop, open `config.json`, quit.
 
-Because clicking the widget steals focus from the terminal, JustSayIt tracks the last foreground window that is not its own, calls `SetForegroundWindow` to give focus back, and only then sends `Ctrl+V`.
+Because clicking the widget steals focus from the app you were using, JustSayIt tracks the last foreground window that is not its own, calls `SetForegroundWindow` to give focus back, and only then sends `Ctrl+V`.
+
+With the widget **off** (the default) nothing changes: the hotkey records, stops on silence and pastes immediately.
 
 Open it together with `justsayit run` (including autostart):
 
@@ -226,25 +235,26 @@ justsayit run --widget
 
 > The widget uses the Tkinter bundled with the Windows Python. On minimal installs without Tk, use the global hotkey only (`justsayit doctor` warns you).
 
-### With OpenCode
+### In any app
 
 1. `justsayit run` (or Windows autostart) and, if you like, `justsayit widget`.
-2. Open OpenCode and click the prompt.
-3. Press `Ctrl+Alt+D` (or click the widget), speak, wait for the text.
-4. Review and press Enter.
+2. Open any app with a text field — chat, email, notes, document, editor, browser, terminal — and click where the text should go.
+3. With the widget off: press `Ctrl+Alt+D`, speak, wait for the text.
+4. With the widget on: press `Ctrl+Alt+D` or click the mic, then edit the text in the review box and choose **Copy** or **Paste**.
+5. Review and send.
 
-OpenCode binds `prompt.paste` to `Ctrl+V`, so the transcript arrives as a normal paste. If your terminal does not accept it, set `"paste_mode": "shift+insert"` or `"type"`.
+Most apps accept `Ctrl+V` for pasting. If an app or terminal does not, set `"paste_mode": "shift+insert"` or `"type"`. If the target app runs as administrator on Windows, JustSayIt must run as administrator too.
 
 ### Send directly through the CLI
 
 ```json
 {
-  "run_command": "opencode run",
+  "run_command": "python C:\\path\\to\\my_script.py",
   "run_cwd": "C:\\path\\to\\your\\project"
 }
 ```
 
-Each dictation becomes `opencode run "<text>"` in that folder.
+Each dictation appends the text as the last argument to that command in that folder — use it for your own notes script, a todo app or any CLI you like.
 
 ## Configuration
 
@@ -264,10 +274,10 @@ File: `%APPDATA%\justsayit\config.json` (created on first run).
 | `silence_ms` | `1000` | Silence that ends the utterance |
 | `start_timeout_s` | `6` | How long to wait for you to start speaking |
 | `max_record_s` | `120` | Maximum length of one recording |
-| `initial_prompt` | tech terms | Vocabulary that helps Whisper |
+| `initial_prompt` | neutral everyday sentence | Vocabulary that helps Whisper with names and terms you use often |
 | `paste_mode` | `ctrl+v` | `ctrl+v`, `shift+insert` or `type` |
 | `beep` | `true` | Feedback beeps |
-| `run_command` / `run_cwd` | `null` | Send through the CLI instead of pasting |
+| `run_command` / `run_cwd` | `null` | Send through a CLI command (text appended as the last argument) |
 | `compute_type` | `int8` | `int8` (CPU), `float16`/`int8_float16` (GPU) |
 
 Set values from the command line:
@@ -287,7 +297,7 @@ justsayit config --set model=medium --set hotkey="ctrl+shift+d"
                                                                     ↓
                                                      ┌────────────────────────────┐
                                                      │ paste (pyperclip + Ctrl+V) │
-                                                     │ or opencode run "<text>"   │
+                                                     │ or any CLI command         │
                                                      └────────────────────────────┘
 ```
 
@@ -295,12 +305,12 @@ justsayit config --set model=medium --set hotkey="ctrl+shift+d"
 | --- | --- |
 | `src/justsayit/audio.py` | Capture, WebRTC VAD (with energy fallback), silence trimming |
 | `src/justsayit/asr.py` | Model loading and transcription |
-| `src/justsayit/app.py` | Dictation state (idle/listening/transcribing) and toggle |
+| `src/justsayit/app.py` | Dictation state (idle/listening/transcribing) and preview hook |
 | `src/justsayit/setup.py` | Language → Whisper model rules and the `setup` wizard |
 | `src/justsayit/i18n.py` + `locales/` | Translatable interface messages (English fallback) |
 | `src/justsayit/output.py` | Paste, type, beeps and CLI delivery |
 | `src/justsayit/focus.py` | Remember the last external window and restore focus before `Ctrl+V` |
-| `src/justsayit/widget.py` | Tkinter floating widget (click, drag, menu, colour states) |
+| `src/justsayit/widget.py` | Tkinter liquid-glass widget: click/drag/menu, review box with editable text, Copy/Paste |
 | `src/justsayit/cli.py` | `run`, `widget`, `once`, `file`, `devices`, `config`, `autostart`, `doctor`, `setup` |
 
 ## Development
@@ -325,8 +335,9 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # builds the .exe
 
 | Symptom | Likely cause / fix |
 | --- | --- |
-| Does not paste into OpenCode | Cursor outside the prompt, or a terminal without `Ctrl+V`: use `shift+insert`/`type`. If OpenCode runs as administrator, JustSayIt must too. |
-| Widget pastes in the wrong place | The focus goes back to the last active window before the click; if it was closed/minimized, the text lands in the current window. |
+| Does not paste into the focused app | Cursor outside the text field, or an app/terminal without `Ctrl+V`: use `shift+insert`/`type`. If the target app runs as administrator, JustSayIt must too. |
+| Widget pastes in the wrong place | The focus goes back to the last active window before the click; if it was closed/minimized, the text lands in the current window. With the widget on, check the text in the review box before clicking Paste. |
+| Transcript has a typo | With the widget on, edit it in the review box before Copy/Paste. Otherwise use a bigger model or add terms to `initial_prompt`. |
 | Widget does not open | Tkinter is missing from Python (`justsayit doctor` warns); use the global hotkey or reinstall Python with Tcl/Tk. |
 | Hears nothing | Run `justsayit devices` and set `device`; try `vad_aggressiveness: 1`. |
 | Cuts speech in the middle | Increase `silence_ms` (e.g. 1500). |
@@ -340,6 +351,7 @@ Log: `%LOCALAPPDATA%\justsayit\justsayit.log`.
 ## Roadmap
 
 - [x] Clickable floating widget with colour states and focus restore before `Ctrl+V`
+- [x] Liquid-glass review box in the widget: edit the transcript, then Copy or Paste (widget off keeps auto-paste)
 - [x] Interface translations (English, Português, Español, Français, Deutsch) and language-aware Whisper model selection
 - [ ] Preferences window (microphone, hotkey, model) without editing JSON
 - [ ] Push-to-talk support (hold the hotkey)

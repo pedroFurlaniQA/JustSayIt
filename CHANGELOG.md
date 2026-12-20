@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.4.5] - 2026-12-20
+
+### Added
+
+- **Liquid-glass review box in the floating widget**: after transcribing, the widget expands into a frosted-glass box with the transcript in an editable field so you can fix words before they leave the widget. **Copy** puts the edited text on the clipboard, **Paste** restores focus to the previous window and sends `Ctrl+V`, **Record again** starts a new take and `×`/`Esc` discards it. On Windows 10/11 the card uses DWM acrylic blur; elsewhere it falls back to the painted gradient.
+- The compact widget is now a glass pill with a glossy mic button, status title/subtitle and animated waveform bars while recording and a pulsing halo around the mic.
+- With the widget off, dictation keeps the exact same flow as before (auto-stop on silence and immediate paste). Only the widget asks for a review step, through the new `Dictation.on_result` hook.
+
+### Changed
+
+- **Generic, everyday positioning**: removed product-specific wording from the READMEs, CLI help, installer, package metadata and default `initial_prompt` (now a neutral everyday sentence). The tool is presented as "speak instead of typing" for chat, email, notes, documents, editors and terminals.
+- New interface strings for the review box and widget states in all 5 locales (`en`, `pt_BR`, `es`, `fr`, `de`).
+
 ## [0.4.4] - 2026-12-20
 
 ### Added
@@ -97,7 +110,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - WebRTC voice activity detection (VAD) with automatic stop on silence and an energy fallback.
 - Configurable global hotkey (`Ctrl+Alt+Space` by default) and cancel with the same hotkey.
 - Automatic paste into the focused field (`Ctrl+V`, `Shift+Insert` or typing).
-- `run_command` mode to send the transcript through `opencode run "<text>"`.
+- `run_command` mode to send the transcript through a CLI command (`run_command` + `run_cwd`).
 - CLI: `run`, `once`, `file`, `devices`, `config`, `autostart`, `doctor`.
 - PowerShell installer (`install.ps1`), Windows autostart and `.exe` via PyInstaller.
 - Tests, CI (Windows/Linux) and release workflow with the `vozcode-windows-x64.zip` artifact.
