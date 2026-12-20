@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.4.3] - 2026-12-20
+
+### Added
+
+- `JustSayIt setup` now asks for the **recording hotkey** alongside the interface language, dictation language and model quality, with a list of options that avoid common editor/terminal/browser shortcuts (`Ctrl+Alt+D` default, `Ctrl+Alt+Space`, `Ctrl+Alt+J`, `Ctrl+Alt+K`, `Ctrl+Alt+U`, `Ctrl+Alt+X`). A previously saved custom hotkey is kept as an option and preselected.
+- `JustSayIt setup --hotkey "ctrl+alt+space"` sets the hotkey non-interactively; `install.ps1` only overrides the hotkey when `-Hotkey` is passed.
+- The saved-settings summary and the final setup message now show the recording hotkey.
+
+### Fixed
+
+- `install.ps1` no longer overwrites the hotkey chosen during setup with the script default.
+
 ## [0.4.2] - 2026-12-20
 
 ### Fixed

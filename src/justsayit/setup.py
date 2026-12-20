@@ -1,4 +1,4 @@
-"""Interactive setup: interface language, dictation language and Whisper model.
+"""Interactive setup: interface language, dictation language, hotkey and model.
 
 Whisper ships English-only models (``tiny.en``, ``small.en``, ``medium.en``...)
 that are faster and more accurate for English, plus multilingual models for
@@ -12,7 +12,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from .config import apply_overrides, config_path, load_config, save_config
+from .config import DEFAULTS, apply_overrides, config_path, load_config, save_config
 from .i18n import (
     DEFAULT_LANGUAGE,
     detect_system_language,
@@ -34,8 +34,49 @@ _QUALITY_BY_BASE = {base: name for name, base in QUALITY_CHOICES}
 DEFAULT_QUALITY = "balanced"
 ENGLISH_SUFFIX = ".en"
 
+#: Recording hotkeys offered by the wizard. The first is the default; the
+#: others avoid the shortcuts most editors, browsers and IDEs already use.
+DEFAULT_HOTKEY = str(DEFAULTS["hotkey"])
+HOTKEY_CHOICES: list[str] = [
+    DEFAULT_HOTKEY,
+    "ctrl+alt+space",
+    "ctrl+alt+j",
+    "ctrl+alt+k",
+    "ctrl+alt+u",
+    "ctrl+alt+x",
+]
+_HOTKEY_NAMES = {"ctrl": "Ctrl", "alt": "Alt", "shift": "Shift", "space": "Space", "win": "Win"}
+
 InputFn = Callable[[str], str]
 OutFn = Callable[[str], None]
+
+
+# ----------------------------------------------------------------- hotkey rules
+def normalize_hotkey(value: str | None) -> str | None:
+    """Lower-case, trim and validate a hotkey such as ``ctrl+alt+d``."""
+    if value is None:
+        return None
+    parts = [part.strip().lower() for part in str(value).split("+")]
+    if not parts or any(not part for part in parts):
+        return None
+    if len(parts) != len(set(parts)):
+        return None
+    return "+".join(parts)
+
+
+def format_hotkey(hotkey: str) -> str:
+    """Human-friendly label for menus: ``ctrl+alt+space`` -> ``Ctrl+Alt+Space``."""
+    return "+".join(_HOTKEY_NAMES.get(part, part.upper() if len(part) == 1 else part.capitalize())
+                    for part in hotkey.split("+"))
+
+
+def hotkey_options(current: str | None = None) -> list[str]:
+    """Curated hotkeys plus the saved one when it is a custom value."""
+    options = list(HOTKEY_CHOICES)
+    saved = normalize_hotkey(current)
+    if saved and saved not in options:
+        options.append(saved)
+    return options
 
 
 # ---------------------------------------------------------------- model rules
@@ -123,12 +164,13 @@ def run_setup(
     language: str | None = None,
     quality: str | None = None,
     model: str | None = None,
+    hotkey: str | None = None,
     assume_yes: bool = False,
     download: bool = True,
     input_fn: InputFn | None = None,
     out: OutFn | None = None,
 ) -> int:
-    """Ask for UI language, dictation language and quality; save and fetch model."""
+    """Ask for UI language, dictation language, hotkey and quality; save and fetch model."""
     ask = input_fn or input
     write = out or _print
     target = path or config_path()
@@ -169,6 +211,11 @@ def run_setup(
         pick = _ask_choice(t("setup.ui_language"), labels, 1, ask, write)
         chosen_ui = set_language(ui_codes[pick - 1])
 
+    forced_hotkey = normalize_hotkey(hotkey) if hotkey is not None else None
+    if hotkey is not None and not forced_hotkey:
+        write(t("setup.invalid_hotkey", hotkey=hotkey))
+        return 2
+
     # 2. Dictation language: what the user will actually speak.
     if language:
         raw_lang = str(language).strip().lower().replace("_", "-").split("-")[0]
@@ -185,7 +232,20 @@ def run_setup(
         pick = _ask_choice(t("setup.dictation_language"), labels, default_lang, ask, write)
         chosen_lang = dict_codes[pick - 1]
 
-    # 3. Quality -> the right Whisper model for that language.
+    # 3. Recording hotkey: options that stay out of the way of common workflows.
+    if forced_hotkey:
+        chosen_hotkey = forced_hotkey
+    elif assume_yes:
+        chosen_hotkey = normalize_hotkey(cfg.get("hotkey")) or DEFAULT_HOTKEY
+    else:
+        saved_hotkey = normalize_hotkey(cfg.get("hotkey")) or DEFAULT_HOTKEY
+        options = hotkey_options(saved_hotkey)
+        default_hotkey = options.index(saved_hotkey) + 1 if saved_hotkey in options else 1
+        labels = [format_hotkey(item) for item in options]
+        pick = _ask_choice(t("setup.hotkey"), labels, default_hotkey, ask, write)
+        chosen_hotkey = options[pick - 1]
+
+    # 4. Quality -> the right Whisper model for that language.
     forced_model = str(model).strip() if model else None
     if forced_model:
         chosen_model = forced_model
@@ -208,15 +268,23 @@ def run_setup(
         chosen_model = model_for_language(_QUALITY_BY_NAME[names[pick - 1]], chosen_lang)
 
     # Save and fetch the model.
-    cfg = apply_overrides(cfg, {"ui_language": chosen_ui, "language": chosen_lang, "model": chosen_model})
+    cfg = apply_overrides(
+        cfg,
+        {
+            "ui_language": chosen_ui,
+            "language": chosen_lang,
+            "model": chosen_model,
+            "hotkey": chosen_hotkey,
+        },
+    )
     save_config(cfg, target)
     write("")
-    write(t("setup.saved", language=chosen_lang, model=chosen_model, ui=chosen_ui))
+    write(t("setup.saved", language=chosen_lang, model=chosen_model, ui=chosen_ui, hotkey=chosen_hotkey))
     if chosen_lang == "en" and is_english_only(chosen_model):
         write(t("setup.english_only_hint", model=chosen_model))
 
     if not download:
-        write(t("setup.done"))
+        write(t("setup.done", hotkey=chosen_hotkey))
         return 0
 
     from .asr import Transcriber
@@ -226,5 +294,5 @@ def run_setup(
     except Exception as exc:
         write(t("setup.model_failed", model=chosen_model, error=exc))
         return 1
-    write(t("setup.done"))
+    write(t("setup.done", hotkey=chosen_hotkey))
     return 0

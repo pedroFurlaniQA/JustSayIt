@@ -79,6 +79,7 @@ def _build_parser() -> argparse.ArgumentParser:
     setup.add_argument("--language", help=t("arg.setup.language"))
     setup.add_argument("--quality", choices=["fast", "balanced", "accurate"], help=t("arg.setup.quality"))
     setup.add_argument("--model", help=t("arg.setup.model"))
+    setup.add_argument("--hotkey", help=t("arg.setup.hotkey"))
     setup.add_argument("--yes", action="store_true", help=t("arg.setup.yes"))
     setup.add_argument("--no-download", action="store_true", help=t("arg.setup.no_download"))
     setup.add_argument("--config", help=t("arg.config"))
@@ -384,6 +385,7 @@ def cmd_setup(args: argparse.Namespace) -> int:
         language=getattr(args, "language", None),
         quality=getattr(args, "quality", None),
         model=getattr(args, "model", None),
+        hotkey=getattr(args, "hotkey", None),
         assume_yes=assume_yes,
         download=not getattr(args, "no_download", False),
     )

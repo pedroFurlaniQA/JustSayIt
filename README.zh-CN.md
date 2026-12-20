@@ -87,7 +87,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1   # 安装、运行 JustSayIt setup、把命令加入 PATH 并启用开机自启
 ```
 
-1. 回答 setup 的三个问题：**界面语言**、**听写语言**和**模型质量**。
+1. 回答 setup 的四个问题：**界面语言**、**听写语言**、**热键**和**模型质量**。
 2. 打开 OpenCode（或任何带文本框的应用），点击要输入文字的位置。
 3. 按 `Ctrl+Alt+D`，说话，停顿约 1 秒——检查文字后按回车。
 
@@ -111,7 +111,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-脚本会在 `%LOCALAPPDATA%\justsayit` 创建独立环境，安装软件包，运行 **`JustSayIt setup`**（界面语言、听写语言和 Whisper 模型），把 `JustSayIt` 命令加入 PATH，并启用随 Windows 开机自启（默认热键：`Ctrl+Alt+D`）。
+脚本会在 `%LOCALAPPDATA%\justsayit` 创建独立环境，安装软件包，运行 **`JustSayIt setup`**（界面语言、听写语言、热键和 Whisper 模型），把 `JustSayIt` 命令加入 PATH，并启用随 Windows 开机自启（默认热键：`Ctrl+Alt+D`）。
 
 也可以直接从 GitHub 运行：
 
@@ -126,7 +126,7 @@ irm https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/install.ps1 
 从 [Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases) 下载 `JustSayIt-windows-x64.zip`，解压后运行：
 
 ```powershell
-.\JustSayIt.exe setup    # 选择语言并下载合适的模型
+.\JustSayIt.exe setup    # 选择语言、热键并下载合适的模型
 .\JustSayIt.exe run
 ```
 
@@ -144,7 +144,8 @@ JustSayIt run
 
 1. **界面语言** —— English、Português (Brasil)、Español、Français 或 Deutsch。
 2. **听写语言** —— 你实际会说的语言。
-3. **模型质量** —— 快速（`tiny`）、均衡（`small`）或精确（`medium`）。
+3. **开始录音的热键** —— 从列表中选择（默认是 `Ctrl+Alt+D`），避免与编辑器、终端或浏览器的快捷键冲突。
+4. **模型质量** —— 快速（`tiny`）、均衡（`small`）或精确（`medium`）。
 
 听写语言决定下载哪个 Whisper 模型，因为 Whisper 除了多语言模型，还有更快、更准确的 **仅英语** 模型（`.en`）：
 
@@ -153,13 +154,14 @@ JustSayIt run
 | 英语（`en`） | `tiny.en` | `small.en` | `medium.en` |
 | 其他 / 自动 | `tiny` | `small` | `medium` |
 
-Whisper 可以用多语言模型转写所有支持的听写语言（`en`、`pt`、`es`、`fr`、`de`、`it`、`ja`、`zh`、`ru`）。选择会保存到 `config.json`（`ui_language`、`language`、`model`），模型只下载一次。
+Whisper 可以用多语言模型转写所有支持的听写语言（`en`、`pt`、`es`、`fr`、`de`、`it`、`ja`、`zh`、`ru`）。选择会保存到 `config.json`（`ui_language`、`language`、`model`、`hotkey`），模型只下载一次。
 
 切换语言时重新运行即可，也可以在脚本中传入参数：
 
 ```powershell
 JustSayIt setup                                   # 交互式
 JustSayIt setup --ui-language pt_BR --language pt --quality accurate
+JustSayIt setup --language pt --hotkey "ctrl+alt+space"
 JustSayIt setup --language en --quality fast      # tiny.en
 JustSayIt setup --yes                             # 接受当前默认值
 JustSayIt setup --language pt --no-download       # 只保存设置
@@ -173,7 +175,7 @@ JustSayIt setup --language pt --no-download       # 只保存设置
 JustSayIt run          # 后台运行，等待热键（Ctrl+Alt+D）
 JustSayIt widget       # 打开悬浮小组件（点击录音并粘贴）
 JustSayIt once         # 录一句话、转写、粘贴后退出
-JustSayIt setup        # 选择界面/听写语言和 Whisper 模型
+JustSayIt setup        # 选择界面/听写语言、热键和 Whisper 模型
 JustSayIt devices      # 列出麦克风（用于在配置中设置 "device"）
 JustSayIt doctor       # 检查依赖、麦克风、模型、小组件和热键
 JustSayIt config --open

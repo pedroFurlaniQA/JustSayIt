@@ -85,7 +85,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1   # installs, runs JustSayIt setup, adds the PATH command and autostart
 ```
 
-1. Answer the three setup questions: **interface language**, **dictation language** and **model quality**.
+1. Answer the four setup questions: **interface language**, **dictation language**, **hotkey** and **model quality**.
 2. Open OpenCode (or any app with a text field) and click where the text should go.
 3. Press `Ctrl+Alt+D`, speak, pause for ~1 second — review the text and press Enter.
 
@@ -109,7 +109,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-The script creates an isolated environment in `%LOCALAPPDATA%\justsayit`, installs the package, runs **`JustSayIt setup`** (language, dictation language and Whisper model), adds the `JustSayIt` command to your PATH and enables autostart with Windows (default hotkey: `Ctrl+Alt+D`).
+The script creates an isolated environment in `%LOCALAPPDATA%\justsayit`, installs the package, runs **`JustSayIt setup`** (interface language, dictation language, hotkey and Whisper model), adds the `JustSayIt` command to your PATH and enables autostart with Windows (default hotkey: `Ctrl+Alt+D`).
 
 Run it straight from GitHub if you prefer:
 
@@ -124,7 +124,7 @@ Installer options: `-Hotkey "ctrl+shift+d"`, `-UiLanguage pt_BR`, `-Language pt`
 Download `JustSayIt-windows-x64.zip` from [Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases), extract it and run:
 
 ```powershell
-.\JustSayIt.exe setup    # choose language and download the right model
+.\JustSayIt.exe setup    # choose language, hotkey and download the right model
 .\JustSayIt.exe run
 ```
 
@@ -142,7 +142,8 @@ JustSayIt run
 
 1. **Interface language** — English, Português (Brasil), Español, Français or Deutsch.
 2. **Dictation language** — the language you will actually speak.
-3. **Model quality** — fast (`tiny`), balanced (`small`) or accurate (`medium`).
+3. **Hotkey to start recording** — pick from the list (`Ctrl+Alt+D` by default) so it does not clash with your editor, terminal or browser shortcuts.
+4. **Model quality** — fast (`tiny`), balanced (`small`) or accurate (`medium`).
 
 The dictation language decides which Whisper model is downloaded, because Whisper has faster and more accurate **English-only** models (`.en`) alongside the multilingual ones:
 
@@ -151,13 +152,14 @@ The dictation language decides which Whisper model is downloaded, because Whispe
 | English (`en`) | `tiny.en` | `small.en` | `medium.en` |
 | Any other / auto | `tiny` | `small` | `medium` |
 
-Whisper can transcribe any of the supported dictation languages (`en`, `pt`, `es`, `fr`, `de`, `it`, `ja`, `zh`, `ru`) with the multilingual models. The chosen settings are saved to `config.json` (`ui_language`, `language`, `model`) and the model is downloaded once.
+Whisper can transcribe any of the supported dictation languages (`en`, `pt`, `es`, `fr`, `de`, `it`, `ja`, `zh`, `ru`) with the multilingual models. The chosen settings are saved to `config.json` (`ui_language`, `language`, `model`, `hotkey`) and the model is downloaded once.
 
 Run it again whenever you change languages, or pass flags for scripts:
 
 ```powershell
 JustSayIt setup                                   # interactive
 JustSayIt setup --ui-language pt_BR --language pt --quality accurate
+JustSayIt setup --language pt --hotkey "ctrl+alt+space"
 JustSayIt setup --language en --quality fast      # tiny.en
 JustSayIt setup --yes                             # accept current defaults
 JustSayIt setup --language pt --no-download       # save settings only
@@ -171,7 +173,7 @@ To translate a single run without touching the config, use `JustSayIt --ui-langu
 JustSayIt run          # background daemon waiting for the hotkey (Ctrl+Alt+D)
 JustSayIt widget       # open the floating widget (click to record and paste)
 JustSayIt once         # record one utterance, transcribe, paste, then exit
-JustSayIt setup        # choose interface/dictation language and Whisper model
+JustSayIt setup        # choose interface/dictation language, hotkey and Whisper model
 JustSayIt devices      # list microphones (to set "device" in the config)
 JustSayIt doctor       # check dependencies, microphone, model, widget and hotkey
 JustSayIt config --open

@@ -87,7 +87,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1   # instala, roda o JustSayIt setup, adiciona o comando ao PATH e ativa o autostart
 ```
 
-1. Responda às três perguntas do setup: **idioma da interface**, **idioma do ditado** e **qualidade do modelo**.
+1. Responda às quatro perguntas do setup: **idioma da interface**, **idioma do ditado**, **atalho** e **qualidade do modelo**.
 2. Abra o OpenCode (ou qualquer app com campo de texto) e clique onde o texto deve entrar.
 3. Aperte `Ctrl+Alt+D`, fale, faça uma pausa de ~1 segundo — revise o texto e dê Enter.
 
@@ -111,7 +111,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-O script cria um ambiente isolado em `%LOCALAPPDATA%\justsayit`, instala o pacote, roda o **`JustSayIt setup`** (idioma da interface, idioma do ditado e modelo Whisper), adiciona o comando `JustSayIt` ao PATH e configura o início automático com o Windows (atalho padrão: `Ctrl+Alt+D`).
+O script cria um ambiente isolado em `%LOCALAPPDATA%\justsayit`, instala o pacote, roda o **`JustSayIt setup`** (idioma da interface, idioma do ditado, atalho e modelo Whisper), adiciona o comando `JustSayIt` ao PATH e configura o início automático com o Windows (atalho padrão: `Ctrl+Alt+D`).
 
 Também dá para rodar direto do GitHub:
 
@@ -126,7 +126,7 @@ Opções do instalador: `-Hotkey "ctrl+shift+d"`, `-UiLanguage pt_BR`, `-Languag
 Baixe `JustSayIt-windows-x64.zip` em [Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases), extraia e rode:
 
 ```powershell
-.\JustSayIt.exe setup    # escolha o idioma e baixe o modelo certo
+.\JustSayIt.exe setup    # escolha o idioma, o atalho e baixe o modelo certo
 .\JustSayIt.exe run
 ```
 
@@ -144,7 +144,8 @@ O `JustSayIt setup` é um assistente curto no terminal (também chamado pelo `in
 
 1. **Idioma da interface** — English, Português (Brasil), Español, Français ou Deutsch.
 2. **Idioma do ditado** — o idioma que você vai realmente falar.
-3. **Qualidade do modelo** — rápido (`tiny`), equilibrado (`small`) ou preciso (`medium`).
+3. **Atalho para começar a gravar** — escolha na lista (`Ctrl+Alt+D` por padrão) para não brigar com os atalhos do seu editor, terminal ou navegador.
+4. **Qualidade do modelo** — rápido (`tiny`), equilibrado (`small`) ou preciso (`medium`).
 
 O idioma do ditado define qual modelo Whisper é baixado, porque o Whisper tem modelos **só para inglês** (`.en`) mais rápidos e precisos, além dos multilíngues:
 
@@ -153,13 +154,14 @@ O idioma do ditado define qual modelo Whisper é baixado, porque o Whisper tem m
 | Inglês (`en`) | `tiny.en` | `small.en` | `medium.en` |
 | Qualquer outro / automático | `tiny` | `small` | `medium` |
 
-O Whisper transcreve qualquer um dos idiomas oferecidos (`en`, `pt`, `es`, `fr`, `de`, `it`, `ja`, `zh`, `ru`) com os modelos multilíngues. As escolhas vão para o `config.json` (`ui_language`, `language`, `model`) e o modelo é baixado uma única vez.
+O Whisper transcreve qualquer um dos idiomas oferecidos (`en`, `pt`, `es`, `fr`, `de`, `it`, `ja`, `zh`, `ru`) com os modelos multilíngues. As escolhas vão para o `config.json` (`ui_language`, `language`, `model`, `hotkey`) e o modelo é baixado uma única vez.
 
 Rode de novo quando trocar de idioma, ou use flags em scripts:
 
 ```powershell
 JustSayIt setup                                   # interativo
 JustSayIt setup --ui-language pt_BR --language pt --quality accurate
+JustSayIt setup --language pt --hotkey "ctrl+alt+space"
 JustSayIt setup --language en --quality fast      # tiny.en
 JustSayIt setup --yes                             # aceita os padrões atuais
 JustSayIt setup --language pt --no-download       # só salva as configurações
@@ -173,7 +175,7 @@ Para traduzir só uma execução sem mexer no config: `JustSayIt --ui-language p
 JustSayIt run          # fica em segundo plano esperando o atalho (Ctrl+Alt+D)
 JustSayIt widget       # abre o widget flutuante (clique para gravar e colar)
 JustSayIt once         # grava uma fala, transcreve, cola e sai
-JustSayIt setup        # escolhe idioma da interface/ditado e modelo Whisper
+JustSayIt setup        # escolhe idioma da interface/ditado, atalho e modelo Whisper
 JustSayIt devices      # lista microfones (para definir "device" no config)
 JustSayIt doctor       # checa dependências, microfone, modelo, widget e atalho
 JustSayIt config --open

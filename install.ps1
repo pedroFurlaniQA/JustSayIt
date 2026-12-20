@@ -4,9 +4,9 @@
 
 .DESCRIPTION
     Creates an isolated Python environment in %LOCALAPPDATA%\justsayit, installs
-    the package, asks for the interface language, dictation language and model
-    quality (picking and downloading the right Whisper model), adds the
-    "JustSayIt" command to the user PATH and enables autostart.
+    the package, asks for the interface language, dictation language, recording
+    hotkey and model quality (picking and downloading the right Whisper model),
+    adds the "JustSayIt" command to the user PATH and enables autostart.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File install.ps1
@@ -22,7 +22,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Hotkey = "ctrl+alt+d",
+    [string]$Hotkey = "",
     [string]$UiLanguage = "",
     [string]$Language = "",
     [ValidateSet("", "fast", "balanced", "accurate")]
@@ -107,22 +107,24 @@ if ($LASTEXITCODE -ne 0) {
 Write-Ok "Installed."
 
 if (-not $NoSetup) {
-    Write-Step "Choosing language and Whisper model"
+    Write-Step "Choosing language, hotkey and Whisper model"
     $setupArgs = @("-m", "justsayit", "setup")
     if ($UiLanguage) { $setupArgs += @("--ui-language", $UiLanguage) }
     if ($Language) { $setupArgs += @("--language", $Language) }
+    if ($Hotkey) { $setupArgs += @("--hotkey", $Hotkey) }
     if ($Quality) { $setupArgs += @("--quality", $Quality) }
     if ($Model) { $setupArgs += @("--model", $Model) }
     if ($NoDownload) { $setupArgs += "--no-download" }
     & $python @setupArgs
     if ($LASTEXITCODE -ne 0) {
-        Write-Warn "'JustSayIt setup' did not finish; run 'JustSayIt setup' later to choose your language and model."
+        Write-Warn "'JustSayIt setup' did not finish; run 'JustSayIt setup' later to choose your language, hotkey and model."
     }
 }
 
 Write-Step "Saving preferences"
 $widgetValue = if ($Widget) { "true" } else { "false" }
-$configArgs = @("-m", "justsayit", "config", "--set", "hotkey=$Hotkey", "--set", "widget=$widgetValue")
+$configArgs = @("-m", "justsayit", "config", "--set", "widget=$widgetValue")
+if ($Hotkey) { $configArgs += @("--set", "hotkey=$Hotkey") }
 if ($NoSetup) {
     if ($Language) { $configArgs += @("--set", "language=$Language") }
     if ($UiLanguage) { $configArgs += @("--set", "ui_language=$UiLanguage") }
@@ -157,21 +159,22 @@ if (-not $NoAutostart) {
     & $python -m justsayit autostart install
 }
 
-$resolved = & $python -c "from justsayit.config import load_config; c = load_config(create=False); print(c['model']); print(c['language']); print(c['ui_language'])" 2>$null
-$modelShown = if ($resolved -and $resolved.Count -ge 3) { $resolved[0] } else { "small.en" }
-$langShown = if ($resolved -and $resolved.Count -ge 3) { $resolved[1] } else { "en" }
-$uiShown = if ($resolved -and $resolved.Count -ge 3) { $resolved[2] } else { "en" }
+$resolved = & $python -c "from justsayit.config import load_config; c = load_config(create=False); print(c['model']); print(c['language']); print(c['ui_language']); print(c['hotkey'])" 2>$null
+$modelShown = if ($resolved -and $resolved.Count -ge 4) { $resolved[0] } else { "small.en" }
+$langShown = if ($resolved -and $resolved.Count -ge 4) { $resolved[1] } else { "en" }
+$uiShown = if ($resolved -and $resolved.Count -ge 4) { $resolved[2] } else { "en" }
+$hotkeyShown = if ($resolved -and $resolved.Count -ge 4) { $resolved[3] } else { "ctrl+alt+d" }
 
 Write-Host ""
 Write-Host "Done!" -ForegroundColor Green
 Write-Host ""
-Write-Host "  Hotkey:    $Hotkey"
+Write-Host "  Hotkey:    $hotkeyShown"
 Write-Host "  Language:  $langShown  (interface: $uiShown)"
 Write-Host "  Model:     $modelShown"
 Write-Host "  Start:     JustSayIt run        (or: $python -m justsayit run)"
 Write-Host "  Try it:    JustSayIt once"
 Write-Host "  Widget:    JustSayIt widget     (or: JustSayIt config --set widget=true)"
-Write-Host "  Setup:     JustSayIt setup      (change language / model later)"
+Write-Host "  Setup:     JustSayIt setup      (change language / hotkey / model later)"
 Write-Host "  Help:      JustSayIt --help"
 Write-Host "  Config:    JustSayIt config --open"
 Write-Host ""

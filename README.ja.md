@@ -87,7 +87,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1   # インストールし、JustSayIt setup を実行し、PATH にコマンドを追加して自動起動を有効にします
 ```
 
-1. setup の 3 つの質問に答えます：**インターフェースの言語**、**音声入力の言語**、**モデルの品質**。
+1. setup の 4 つの質問に答えます：**インターフェースの言語**、**音声入力の言語**、**ホットキー**、**モデルの品質**。
 2. OpenCode（またはテキスト欄のある任意のアプリ）を開き、テキストを入れたい場所をクリックします。
 3. `Ctrl+Alt+D` を押して話し、約 1 秒間を置きます——テキストを確認して Enter を押します。
 
@@ -111,7 +111,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-スクリプトは `%LOCALAPPDATA%\justsayit` に独立した環境を作り、パッケージをインストールし、**`JustSayIt setup`**（インターフェースの言語、音声入力の言語、Whisper モデル）を実行し、`JustSayIt` コマンドを PATH に追加して、Windows の自動起動を有効にします（既定のホットキー：`Ctrl+Alt+D`）。
+スクリプトは `%LOCALAPPDATA%\justsayit` に独立した環境を作り、パッケージをインストールし、**`JustSayIt setup`**（インターフェースの言語、音声入力の言語、ホットキー、Whisper モデル）を実行し、`JustSayIt` コマンドを PATH に追加して、Windows の自動起動を有効にします（既定のホットキー：`Ctrl+Alt+D`）。
 
 GitHub から直接実行することもできます：
 
@@ -126,7 +126,7 @@ irm https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/install.ps1 
 [Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases) から `JustSayIt-windows-x64.zip` をダウンロードして展開し、次を実行します：
 
 ```powershell
-.\JustSayIt.exe setup    # 言語を選び、適切なモデルをダウンロードします
+.\JustSayIt.exe setup    # 言語とホットキーを選び、適切なモデルをダウンロードします
 .\JustSayIt.exe run
 ```
 
@@ -144,7 +144,8 @@ JustSayIt run
 
 1. **インターフェースの言語** —— English、Português (Brasil)、Español、Français、Deutsch。
 2. **音声入力の言語** —— 実際に話す言語。
-3. **モデルの品質** —— 高速（`tiny`）、バランス（`small`）、高精度（`medium`）。
+3. **録音を始めるホットキー** —— エディター、ターミナル、ブラウザーのショートカットと衝突しないよう、リストから選びます（既定は `Ctrl+Alt+D`）。
+4. **モデルの品質** —— 高速（`tiny`）、バランス（`small`）、高精度（`medium`）。
 
 音声入力の言語によってダウンロードする Whisper モデルが決まります。Whisper には多言語モデルのほかに、より速く正確な **英語専用** モデル（`.en`）があるためです：
 
@@ -153,13 +154,14 @@ JustSayIt run
 | 英語（`en`） | `tiny.en` | `small.en` | `medium.en` |
 | その他 / 自動 | `tiny` | `small` | `medium` |
 
-Whisper は多言語モデルで対応している音声入力言語（`en`、`pt`、`es`、`fr`、`de`、`it`、`ja`、`zh`、`ru`）をすべて文字起こしできます。選んだ設定は `config.json`（`ui_language`、`language`、`model`）に保存され、モデルは一度だけダウンロードされます。
+Whisper は多言語モデルで対応している音声入力言語（`en`、`pt`、`es`、`fr`、`de`、`it`、`ja`、`zh`、`ru`）をすべて文字起こしできます。選んだ設定は `config.json`（`ui_language`、`language`、`model`、`hotkey`）に保存され、モデルは一度だけダウンロードされます。
 
 言語を変えたときはもう一度実行するか、スクリプト用にフラグを渡します：
 
 ```powershell
 JustSayIt setup                                   # 対話式
 JustSayIt setup --ui-language pt_BR --language pt --quality accurate
+JustSayIt setup --language pt --hotkey "ctrl+alt+space"
 JustSayIt setup --language en --quality fast      # tiny.en
 JustSayIt setup --yes                             # 現在の既定値をそのまま使う
 JustSayIt setup --language pt --no-download       # 設定だけ保存する
@@ -173,7 +175,7 @@ JustSayIt setup --language pt --no-download       # 設定だけ保存する
 JustSayIt run          # バックグラウンドでホットキー（Ctrl+Alt+D）を待ち受けます
 JustSayIt widget       # フローティングウィジェットを開きます（クリックで録音・貼り付け）
 JustSayIt once         # 1 回分だけ録音・文字起こし・貼り付けして終了します
-JustSayIt setup        # インターフェース/音声入力の言語と Whisper モデルを選びます
+JustSayIt setup        # インターフェース/音声入力の言語、ホットキー、Whisper モデルを選びます
 JustSayIt devices      # マイクの一覧（設定の "device" に指定するため）
 JustSayIt doctor       # 依存関係、マイク、モデル、ウィジェット、ホットキーを確認します
 JustSayIt config --open

@@ -87,7 +87,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1   # 설치, JustSayIt setup 실행, PATH에 명령 추가, 자동 시작 설정
 ```
 
-1. setup의 세 가지 질문에 답합니다: **인터페이스 언어**, **받아쓰기 언어**, **모델 품질**.
+1. setup의 네 가지 질문에 답합니다: **인터페이스 언어**, **받아쓰기 언어**, **단축키**, **모델 품질**.
 2. OpenCode(또는 텍스트 입력란이 있는 아무 앱)를 열고 텍스트가 들어갈 곳을 클릭합니다.
 3. `Ctrl+Alt+D`를 누르고 말한 뒤 약 1초 멈추고——텍스트를 확인한 뒤 Enter를 누릅니다.
 
@@ -111,7 +111,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-스크립트는 `%LOCALAPPDATA%\justsayit`에 독립 환경을 만들고, 패키지를 설치하고, **`JustSayIt setup`**(인터페이스 언어, 받아쓰기 언어, Whisper 모델)을 실행하고, `JustSayIt` 명령을 PATH에 추가하고, Windows 자동 시작을 켭니다(기본 단축키: `Ctrl+Alt+D`).
+스크립트는 `%LOCALAPPDATA%\justsayit`에 독립 환경을 만들고, 패키지를 설치하고, **`JustSayIt setup`**(인터페이스 언어, 받아쓰기 언어, 단축키, Whisper 모델)을 실행하고, `JustSayIt` 명령을 PATH에 추가하고, Windows 자동 시작을 켭니다(기본 단축키: `Ctrl+Alt+D`).
 
 GitHub에서 바로 실행할 수도 있습니다:
 
@@ -126,7 +126,7 @@ irm https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/install.ps1 
 [Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases)에서 `JustSayIt-windows-x64.zip`을 내려받아 압축을 풀고 실행합니다:
 
 ```powershell
-.\JustSayIt.exe setup    # 언어를 선택하고 맞는 모델을 다운로드합니다
+.\JustSayIt.exe setup    # 언어와 단축키를 선택하고 맞는 모델을 다운로드합니다
 .\JustSayIt.exe run
 ```
 
@@ -144,7 +144,8 @@ JustSayIt run
 
 1. **인터페이스 언어** —— English, Português (Brasil), Español, Français, Deutsch.
 2. **받아쓰기 언어** —— 실제로 말할 언어.
-3. **모델 품질** —— 빠름(`tiny`), 균형(`small`), 정확(`medium`).
+3. **녹음 시작 단축키** —— 편집기, 터미널, 브라우저 단축키와 겹치지 않도록 목록에서 고릅니다(기본값 `Ctrl+Alt+D`).
+4. **모델 품질** —— 빠름(`tiny`), 균형(`small`), 정확(`medium`).
 
 받아쓰기 언어가 어떤 Whisper 모델을 내려받을지 정합니다. Whisper에는 다국어 모델 외에 더 빠르고 정확한 **영어 전용** 모델(`.en`)이 있기 때문입니다:
 
@@ -153,13 +154,14 @@ JustSayIt run
 | 영어 (`en`) | `tiny.en` | `small.en` | `medium.en` |
 | 그 외 / 자동 | `tiny` | `small` | `medium` |
 
-Whisper는 다국어 모델로 지원되는 모든 받아쓰기 언어(`en`, `pt`, `es`, `fr`, `de`, `it`, `ja`, `zh`, `ru`)를 받아쓸 수 있습니다. 설정은 `config.json`(`ui_language`, `language`, `model`)에 저장되고 모델은 한 번만 다운로드됩니다.
+Whisper는 다국어 모델로 지원되는 모든 받아쓰기 언어(`en`, `pt`, `es`, `fr`, `de`, `it`, `ja`, `zh`, `ru`)를 받아쓸 수 있습니다. 설정은 `config.json`(`ui_language`, `language`, `model`, `hotkey`)에 저장되고 모델은 한 번만 다운로드됩니다.
 
 언어를 바꿀 때 다시 실행하거나, 스크립트용 플래그를 넘기세요:
 
 ```powershell
 JustSayIt setup                                   # 대화형
 JustSayIt setup --ui-language pt_BR --language pt --quality accurate
+JustSayIt setup --language pt --hotkey "ctrl+alt+space"
 JustSayIt setup --language en --quality fast      # tiny.en
 JustSayIt setup --yes                             # 현재 기본값 사용
 JustSayIt setup --language pt --no-download       # 설정만 저장
@@ -173,7 +175,7 @@ JustSayIt setup --language pt --no-download       # 설정만 저장
 JustSayIt run          # 백그라운드에서 단축키(Ctrl+Alt+D) 대기
 JustSayIt widget       # 플로팅 위젯 열기 (클릭해서 녹음하고 붙여 넣기)
 JustSayIt once         # 한 번 녹음·받아쓰기·붙여넣기 후 종료
-JustSayIt setup        # 인터페이스/받아쓰기 언어와 Whisper 모델 선택
+JustSayIt setup        # 인터페이스/받아쓰기 언어, 단축키, Whisper 모델 선택
 JustSayIt devices      # 마이크 목록 (설정의 "device"에 지정)
 JustSayIt doctor       # 의존성, 마이크, 모델, 위젯, 단축키 점검
 JustSayIt config --open
