@@ -17,7 +17,6 @@ from .i18n import (
     DEFAULT_LANGUAGE,
     detect_system_language,
     is_supported,
-    normalize_language,
     set_language,
     supported_languages,
     t,
@@ -137,32 +136,37 @@ def run_setup(
 
     ui_codes = supported_languages()
     dict_codes = [code for code, _ in DICTATION_LANGUAGES]
-    system_ui = detect_system_language()
     system_dict = _system_dictation_language()
+    saved_code = str(cfg.get("ui_language") or DEFAULT_LANGUAGE)
 
     if ui_language and str(ui_language).strip().lower() != "auto" and not is_supported(ui_language):
         set_language(DEFAULT_LANGUAGE)
         write(t("setup.invalid_language", code=ui_language, choices=", ".join(ui_codes)))
         return 2
 
-    saved_ui = normalize_language(cfg.get("ui_language") or DEFAULT_LANGUAGE)
-    if str(cfg.get("ui_language") or "").strip().lower() == "auto":
-        saved_ui = set_language("auto")
-    set_language(ui_language or saved_ui)
+    # Interactive setup always starts in English, whatever the saved config or
+    # the OS language says: the first answer is the interface language and the
+    # rest of the wizard follows that choice. Flags and --yes keep the explicit
+    # or saved language.
+    if ui_language:
+        set_language(ui_language)
+    elif assume_yes:
+        set_language(saved_code)
+    else:
+        set_language(DEFAULT_LANGUAGE)
     title = t("setup.title")
     write("")
     write(title)
     write("=" * len(title))
 
-    # 1. Interface language (the menu itself is shown in the current language).
+    # 1. Interface language (the menu is in English until the user picks one).
     if ui_language:
         chosen_ui = set_language(ui_language)
     elif assume_yes:
-        chosen_ui = set_language(saved_ui)
+        chosen_ui = set_language(saved_code)
     else:
-        default_ui = ui_codes.index(system_ui) + 1 if system_ui in ui_codes else 1
         labels = [NATIVE_NAMES[code] for code in ui_codes]
-        pick = _ask_choice(t("setup.ui_language"), labels, default_ui, ask, write)
+        pick = _ask_choice(t("setup.ui_language"), labels, 1, ask, write)
         chosen_ui = set_language(ui_codes[pick - 1])
 
     # 2. Dictation language: what the user will actually speak.

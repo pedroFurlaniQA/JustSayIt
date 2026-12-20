@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "justsayit"
-version = "0.4.1"
+version = "0.4.2"
 description = "Local voice dictation with voice-activity detection for Windows, made for the OpenCode terminal"
 readme = "README.md"
 license = { text = "MIT" }

@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] - 2026-12-20
+
+### Fixed
+
+- `JustSayIt setup` (and therefore `install.ps1`) now always starts in English and defaults to English, regardless of the saved `ui_language` or the OS language. The wizard switches to the chosen interface language only after the user picks it in the first question. Explicit `--ui-language` and `--yes` keep their behaviour.
+
 ## [0.4.1] - 2026-12-20
 
 ### Added

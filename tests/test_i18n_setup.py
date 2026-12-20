@@ -130,6 +130,46 @@ def test_setup_interactive_flow(tmp_path):
     assert any("Qualidade do modelo" in line for line in out)
 
 
+def test_setup_starts_in_english_even_with_a_saved_language(tmp_path, monkeypatch):
+    from justsayit.config import DEFAULTS, save_config
+
+    path = tmp_path / "config.json"
+    save_config(dict(DEFAULTS, ui_language="pt_BR", language="pt", model="small"), path)
+    monkeypatch.setattr(setup, "detect_system_language", lambda: "pt_BR")
+    answers = iter(["", "", ""])  # accept the default (English) every time
+    out: list[str] = []
+    code = setup.run_setup(path, input_fn=lambda _prompt: next(answers), download=False, out=out.append)
+    assert code == 0
+    text = "\n".join(out)
+    assert "JustSayIt setup" in text
+    assert "Interface language:" in text
+    assert "  * 1) English" in text
+    assert "Configuração" not in text
+    assert "Idioma da interface" not in text
+    cfg = load_config(path, create=False)
+    assert cfg["ui_language"] == "en"
+
+
+def test_setup_prompts_in_english_until_portuguese_is_chosen(tmp_path, monkeypatch):
+    from justsayit.config import DEFAULTS, save_config
+
+    path = tmp_path / "config.json"
+    save_config(dict(DEFAULTS, ui_language="pt_BR", language="pt", model="small"), path)
+    monkeypatch.setattr(setup, "detect_system_language", lambda: "pt_BR")
+    answers = iter(["2", "", "1"])  # Portuguese first, then defaults
+    out: list[str] = []
+    code = setup.run_setup(path, input_fn=lambda _prompt: next(answers), download=False, out=out.append)
+    assert code == 0
+    text = "\n".join(out)
+    assert "JustSayIt setup" in text
+    assert "Interface language:" in text
+    assert "Idioma que você vai ditar:" in text
+    assert "Qualidade do modelo:" in text
+    assert "Configurações salvas" in text
+    cfg = load_config(path, create=False)
+    assert cfg["ui_language"] == "pt_BR"
+
+
 def test_cli_help_is_localized(monkeypatch, capsys):
     from justsayit import cli
 
