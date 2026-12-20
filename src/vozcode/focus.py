@@ -1,8 +1,8 @@
-"""Integracao com janelas do Windows: recuperar o foco antes de colar.
+"""Windows window integration: restore focus before pasting.
 
-Quando o ditado e disparado pelo widget flutuante, o clique tira o foco do
-terminal. Antes de enviar Ctrl+V precisamos devolver o foco para a janela que
-estava ativa (o OpenCode, o editor, o navegador...).
+When dictation is triggered by the floating widget, the click steals focus
+from the terminal. Before sending Ctrl+V we must give focus back to the window
+that was active (OpenCode, the editor, the browser...).
 """
 
 from __future__ import annotations
@@ -42,14 +42,14 @@ if IS_WINDOWS:
 
 
 def get_foreground() -> int:
-    """Handle (HWND) da janela em foco, ou 0."""
+    """Handle (HWND) of the foreground window, or 0."""
     if not IS_WINDOWS:
         return 0
     return int(_user32.GetForegroundWindow() or 0)
 
 
 def window_pid(hwnd: int) -> int:
-    """PID dono da janela."""
+    """PID that owns the window."""
     if not IS_WINDOWS or not hwnd:
         return 0
     pid = wintypes.DWORD(0)
@@ -58,7 +58,7 @@ def window_pid(hwnd: int) -> int:
 
 
 def window_rect(hwnd: int) -> tuple[int, int, int, int] | None:
-    """Retangulo (esquerda, topo, direita, base) da janela."""
+    """Window rectangle (left, top, right, bottom)."""
     if not IS_WINDOWS or not hwnd:
         return None
     rect = wintypes.RECT()
@@ -68,7 +68,7 @@ def window_rect(hwnd: int) -> tuple[int, int, int, int] | None:
 
 
 def focus_window(hwnd: int) -> bool:
-    """Traz a janela para frente e devolve o foco do teclado."""
+    """Bring the window to the front and give it keyboard focus."""
     if not IS_WINDOWS or not hwnd or not _user32.IsWindow(hwnd):
         return False
     if int(_user32.GetForegroundWindow() or 0) == hwnd:
@@ -93,7 +93,7 @@ def focus_window(hwnd: int) -> bool:
     if int(_user32.GetForegroundWindow() or 0) == hwnd:
         return True
 
-    # Ultimo recurso: um toque de ALT libera o bloqueio de foreground do Windows.
+    # Last resort: an ALT tap releases the Windows foreground lock.
     try:
         import keyboard
 
@@ -106,7 +106,7 @@ def focus_window(hwnd: int) -> bool:
 
 
 class ForegroundTracker:
-    """Lembra a ultima janela em foco que nao pertence ao proprio VozCode."""
+    """Remembers the last foreground window that is not VozCode itself."""
 
     def __init__(self, interval_s: float = 0.2, own_pid: int | None = None) -> None:
         self.interval_s = interval_s

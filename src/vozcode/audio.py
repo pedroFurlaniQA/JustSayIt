@@ -1,7 +1,7 @@
-"""Captura de audio e deteccao de voz (VAD).
+"""Audio capture and voice activity detection (VAD).
 
-O VAD decide quando a fala comeca e quando termina, para que o usuario nao
-precise apertar o atalho duas vezes nem editar silencio na mao.
+The VAD decides when speech starts and stops, so the user neither has to press
+the hotkey twice nor trim silence by hand.
 """
 
 from __future__ import annotations
@@ -12,11 +12,12 @@ from typing import Any
 
 import numpy as np
 
+from .i18n import t
 from .logs import log
 
 
 class WebrtcVad:
-    """VAD do WebRTC: leve e preciso, roda em tempo real."""
+    """WebRTC VAD: lightweight and accurate, runs in real time."""
 
     def __init__(self, rate: int, frame_ms: int, aggressiveness: int) -> None:
         import webrtcvad
@@ -33,7 +34,7 @@ class WebrtcVad:
 
 
 class EnergyVad:
-    """Reserva por energia (RMS), para quando o webrtcvad nao esta disponivel."""
+    """Energy (RMS) fallback for when webrtcvad is unavailable."""
 
     def __init__(self, rate: int, frame_ms: int, aggressiveness: int) -> None:
         self._noise = 0.0
@@ -52,13 +53,13 @@ def make_vad(cfg: dict[str, Any]):
     if str(cfg.get("vad", "webrtc")).lower() != "energy":
         try:
             return WebrtcVad(int(cfg["sample_rate"]), int(cfg["frame_ms"]), int(cfg["vad_aggressiveness"]))
-        except Exception as exc:  # pragma: no cover - depende do ambiente
-            log(f"webrtcvad indisponivel ({exc}); usando VAD por energia.")
+        except Exception as exc:  # pragma: no cover - environment dependent
+            log(t("log.vad_fallback", error=exc))
     return EnergyVad(int(cfg["sample_rate"]), int(cfg["frame_ms"]), int(cfg["vad_aggressiveness"]))
 
 
 def trim_silence(audio: np.ndarray, rate: int, frame_ms: int) -> np.ndarray:
-    """Remove silencio nas pontas (evita alucinacao do Whisper)."""
+    """Remove silence at both ends (prevents Whisper hallucinations)."""
     frame = max(1, rate * int(frame_ms) // 1000)
     count = len(audio) // frame
     if count < 2:
@@ -69,20 +70,21 @@ def trim_silence(audio: np.ndarray, rate: int, frame_ms: int) -> np.ndarray:
     voiced = np.flatnonzero(rms > threshold)
     if voiced.size == 0:
         return audio
-    pad = 8  # ~240 ms de folga em cada ponta
+    pad = 8  # ~240 ms of slack on each side
     start = max(0, int(voiced[0]) - pad)
     end = min(count, int(voiced[-1]) + pad + 1)
     return audio[start * frame : end * frame]
 
 
 def record_audio(cfg: dict[str, Any], stop_event: threading.Event) -> tuple[np.ndarray | None, bool]:
-    """Grava ate o VAD detectar fim de fala.
+    """Record until the VAD detects the end of speech.
 
-    Para quando: houve fala e depois ``silence_ms`` de silencio, o atalho foi
-    apertado de novo (``stop_event``), ninguem falou em ``start_timeout_s`` ou
-    ``max_record_s`` foi atingido.
+    Stops when: speech was heard followed by ``silence_ms`` of silence, the
+    hotkey was pressed again (``stop_event``), nobody spoke within
+    ``start_timeout_s`` or ``max_record_s`` was reached.
 
-    Retorna ``(audio_float32, ouviu_fala)``; ``audio`` e ``None`` se nada foi falado.
+    Returns ``(audio_float32, heard_speech)``; ``audio`` is ``None`` if nothing
+    was spoken.
     """
     import sounddevice as sd
 
@@ -135,10 +137,10 @@ def record_audio(cfg: dict[str, Any], stop_event: threading.Event) -> tuple[np.n
 
 
 def load_audio_file(path: str, rate: int = 16000) -> np.ndarray:
-    """Carrega um audio como float32 mono em ``rate``.
+    """Load an audio file as mono float32 at ``rate``.
 
-    WAV e lido com o modulo ``wave`` (sem depender do PyAV); outros formatos
-    usam o decodificador do faster-whisper.
+    WAV is read with the stdlib ``wave`` module (no PyAV dependency); other
+    formats use the faster-whisper decoder.
     """
     import wave
     from pathlib import Path
@@ -157,7 +159,7 @@ def load_audio_file(path: str, rate: int = 16000) -> np.ndarray:
         elif width == 4:
             data = np.frombuffer(raw, dtype="<i4").astype(np.float32) / 2147483648.0
         else:
-            raise ValueError(f"WAV de {width * 8} bits nao suportado")
+            raise ValueError(t("log.wav_unsupported", bits=width * 8))
         if channels > 1:
             data = data.reshape(-1, channels).mean(axis=1)
         if src_rate != rate and data.size > 1:

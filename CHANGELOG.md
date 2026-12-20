@@ -1,32 +1,51 @@
 # Changelog
 
-Todas as mudanças relevantes deste projeto são documentadas aqui.
-O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
-e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and this project adheres to [Semantic Versioning](https://semver.org/).
+
+## [0.3.0] - 2026-12-20
+
+### Added
+
+- **English is now the default** for the repository, interface, CLI output, configuration and documentation.
+- **Translated interface**: English, Português (Brasil), Español, Français and Deutsch (`i18n.py` + `locales/`), with English as the fallback for any missing key. The READMEs are available in the same five languages.
+- New `ui_language` setting (`en`, `pt_BR`, `es`, `fr`, `de` or `auto` to follow the system language), `--ui-language` flag and `VOZCODE_UI_LANGUAGE` environment variable.
+- **`vozcode setup`**: CLI wizard that asks for the interface language, the dictation language and the model quality, picks the right Whisper model (English-only `tiny.en`/`small.en`/`medium.en` for English, multilingual `tiny`/`small`/`medium` for every other language) and downloads it once. Non-interactive flags: `--ui-language`, `--language`, `--quality`, `--model`, `--yes`, `--no-download`.
+- `install.ps1` runs `vozcode setup` as an installation step and accepts `-UiLanguage`, `-Language`, `-Quality`, `-Model`, `-NoSetup` and `-NoDownload`.
+- `vozcode doctor` now reports the selected model and fails when an English-only model is paired with a non-English dictation language; `Transcriber` logs the same warning.
+- Tests for the message catalogs (key/placeholder parity with English) and for the setup wizard and model selection.
+
+### Changed
+
+- Default configuration values are now `"ui_language": "en"`, `"language": "en"`, `"model": "small.en"` and an English `initial_prompt`.
+- `README.md` is the English main documentation with a language switcher; `README.en.md` was replaced by `README.pt-BR.md`, `README.es.md`, `README.fr.md` and `README.de.md`.
+- `install.ps1`, `CONTRIBUTING.md`, the workflows, `build.ps1`, `vozcode.spec` and code comments/docstrings are in English.
+- CLI help and messages are printed in the configured interface language; `--config` and `--ui-language` are read before the parser is built so `--help` is translated too. Output is always UTF-8 with replacement characters for unsupported symbols, so translated text survives pipes and legacy code pages.
 
 ## [0.2.0] - 2026-12-20
 
-### Adicionado
+### Added
 
-- Widget flutuante opcional (`vozcode widget`, `vozcode run --widget` ou `"widget": true`): clique para gravar, arraste para mover, botão direito para menu.
-- Estados visuais no widget (azul = pronto, vermelho = gravando, laranja = transcrevendo, cinza = nada detectado) com legenda.
-- Restauração de foco antes do `Ctrl+V` (`focus.py`): o texto é colado na janela que estava ativa antes do clique no widget.
-- Comando `vozcode doctor` agora também verifica o Tkinter do widget.
-- Opção `-Widget` e novo atalho padrão no `install.ps1`.
+- Optional floating widget (`vozcode widget`, `vozcode run --widget` or `"widget": true`): click to record, drag to move, right-click for the menu.
+- Visual states in the widget (blue = ready, red = recording, amber = transcribing, grey = nothing detected) with a caption.
+- Focus restore before `Ctrl+V` (`focus.py`): the text is pasted into the window that was active before the widget click.
+- `vozcode doctor` now also checks the Tkinter needed by the widget.
+- `-Widget` switch and the new default hotkey in `install.ps1`.
 
-### Alterado
+### Changed
 
-- Atalho global padrão mudou de `Ctrl+Alt+Espaço` para `Ctrl+Alt+D`.
+- Default global hotkey changed from `Ctrl+Alt+Space` to `Ctrl+Alt+D`.
 
 ## [0.1.0] - 2026-12-20
 
-### Adicionado
+### Added
 
-- Ditado por voz local com `faster-whisper` (int8 na CPU).
-- Detecção de voz (VAD) WebRTC com parada automática no silêncio e reserva por energia.
-- Atalho global configurável (`Ctrl+Alt+Espaço` por padrão) e cancelamento com o mesmo atalho.
-- Colagem automática no campo em foco (`Ctrl+V`, `Shift+Insert` ou digitação).
-- Modo `run_command` para enviar a transcrição via `opencode run "<texto>"`.
+- Local voice dictation with `faster-whisper` (int8 on CPU).
+- WebRTC voice activity detection (VAD) with automatic stop on silence and an energy fallback.
+- Configurable global hotkey (`Ctrl+Alt+Space` by default) and cancel with the same hotkey.
+- Automatic paste into the focused field (`Ctrl+V`, `Shift+Insert` or typing).
+- `run_command` mode to send the transcript through `opencode run "<text>"`.
 - CLI: `run`, `once`, `file`, `devices`, `config`, `autostart`, `doctor`.
-- Instalador PowerShell (`install.ps1`), início automático com o Windows e `.exe` via PyInstaller.
-- Testes, CI (Windows/Linux) e workflow de release com artefato `vozcode-windows-x64.zip`.
+- PowerShell installer (`install.ps1`), Windows autostart and `.exe` via PyInstaller.
+- Tests, CI (Windows/Linux) and release workflow with the `vozcode-windows-x64.zip` artifact.

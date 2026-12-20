@@ -1,4 +1,4 @@
-"""Configuracao do VozCode: padroes, leitura, gravacao e caminhos do usuario."""
+"""VozCode configuration: defaults, loading, saving and user paths."""
 
 from __future__ import annotations
 
@@ -8,14 +8,17 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from .i18n import t
+
 APP_NAME = "vozcode"
 
 DEFAULTS: dict[str, Any] = {
+    "ui_language": "en",
     "hotkey": "ctrl+alt+d",
     "suppress_hotkey": True,
     "widget": False,
-    "model": "small",
-    "language": "pt",
+    "model": "small.en",
+    "language": "en",
     "device": None,
     "sample_rate": 16000,
     "frame_ms": 30,
@@ -28,7 +31,7 @@ DEFAULTS: dict[str, Any] = {
     "beam_size": 5,
     "whisper_device": "cpu",
     "compute_type": "int8",
-    "initial_prompt": "OpenCode, commit, deploy, pull request, refatorar, terminal.",
+    "initial_prompt": "OpenCode, commit, deploy, pull request, terminal.",
     "paste": True,
     "paste_mode": "ctrl+v",
     "paste_delay_s": 0.25,
@@ -38,7 +41,7 @@ DEFAULTS: dict[str, Any] = {
     "log": True,
 }
 
-# Campos que aceitam "auto" como ausencia de valor.
+# Fields that accept "auto" as no value.
 _NULLABLE = {"language", "device", "run_command", "run_cwd", "initial_prompt"}
 
 
@@ -47,7 +50,7 @@ def is_windows() -> bool:
 
 
 def app_dir() -> Path:
-    """Pasta de configuracao do usuario."""
+    """User configuration folder."""
     if is_windows():
         base = os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming")
         return Path(base) / APP_NAME
@@ -56,7 +59,7 @@ def app_dir() -> Path:
 
 
 def state_dir() -> Path:
-    """Pasta de estado (log, cache local)."""
+    """State folder (logs, local cache)."""
     if is_windows():
         base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
         return Path(base) / APP_NAME
@@ -76,7 +79,7 @@ def log_path() -> Path:
 
 
 def _coerce(key: str, value: Any) -> Any:
-    """Normaliza valores vindos de CLI/JSON (ex.: "2" -> 2, "auto" -> None)."""
+    """Normalize values coming from CLI/JSON (e.g. "2" -> 2, "auto" -> None)."""
     if key in _NULLABLE and isinstance(value, str) and value.strip().lower() in {"", "auto", "none", "null"}:
         return None
     if key == "device" and isinstance(value, str) and value.strip().lstrip("-").isdigit():
@@ -98,7 +101,7 @@ def _coerce(key: str, value: Any) -> Any:
 
 
 def load_config(path: Path | None = None, create: bool = True) -> dict[str, Any]:
-    """Carrega config.json sobre os padroes, criando o arquivo se nao existir."""
+    """Load config.json over the defaults, creating the file when missing."""
     cfg = dict(DEFAULTS)
     target = path or config_path()
     if target.exists():
@@ -109,7 +112,7 @@ def load_config(path: Path | None = None, create: bool = True) -> dict[str, Any]
                     if key in DEFAULTS:
                         cfg[key] = _coerce(key, value)
         except (OSError, json.JSONDecodeError) as exc:
-            print(f"[vozcode] config invalido em {target}: {exc}", file=sys.stderr)
+            print(f"[vozcode] {t('log.config_invalid', path=target, error=exc)}", file=sys.stderr)
     elif create:
         try:
             save_config(cfg, target)
@@ -127,7 +130,7 @@ def save_config(cfg: dict[str, Any], path: Path | None = None) -> Path:
 
 
 def apply_overrides(cfg: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
-    """Aplica opcoes de linha de comando (ignora None)."""
+    """Apply command-line options (None values are ignored)."""
     out = dict(cfg)
     for key, value in overrides.items():
         if value is None:

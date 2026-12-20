@@ -70,6 +70,12 @@ def test_default_hotkey_and_widget():
     assert DEFAULTS["widget"] is False
 
 
+def test_english_is_the_default():
+    assert DEFAULTS["ui_language"] == "en"
+    assert DEFAULTS["language"] == "en"
+    assert DEFAULTS["model"] == "small.en"
+
+
 def test_config_coerces_widget_bool(tmp_path):
     path = tmp_path / "config.json"
     path.write_text('{"widget": "true", "silence_ms": "1200"}', encoding="utf-8")

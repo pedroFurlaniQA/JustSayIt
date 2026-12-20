@@ -1,4 +1,4 @@
-"""Inicio automatico no Windows (atalho na pasta Inicializar)."""
+"""Windows autostart (shortcut in the Startup folder)."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .config import is_windows
+from .i18n import t
 
 SHORTCUT_NAME = "VozCode.lnk"
 
@@ -22,8 +23,8 @@ def shortcut_path() -> Path:
 
 
 def launcher() -> tuple[str, str]:
-    """Retorna (executavel, argumentos) para iniciar o ditado sem console."""
-    if getattr(sys, "frozen", False):  # .exe gerado pelo PyInstaller
+    """Return (executable, arguments) to start dictation without a console."""
+    if getattr(sys, "frozen", False):  # .exe built by PyInstaller
         return sys.executable, "run --quiet"
     pythonw = Path(sys.executable).with_name("pythonw.exe")
     exe = str(pythonw if pythonw.exists() else Path(sys.executable))
@@ -42,7 +43,7 @@ def _powershell(script: str) -> tuple[int, str]:
 
 def install() -> Path:
     if not is_windows():
-        raise RuntimeError("Inicio automatico implementado apenas para Windows.")
+        raise RuntimeError(t("autostart.only_windows"))
     target, arguments = launcher()
     link = shortcut_path()
     link.parent.mkdir(parents=True, exist_ok=True)
@@ -53,12 +54,12 @@ def install() -> Path:
         f"$s.Arguments = '{arguments}'; "
         f"$s.WorkingDirectory = '{Path.home()}'; "
         "$s.WindowStyle = 7; "
-        "$s.Description = 'VozCode - ditado por voz'; "
+        "$s.Description = 'VozCode - voice dictation'; "
         "$s.Save()"
     )
     code, output = _powershell(script)
     if code != 0 or not link.exists():
-        raise RuntimeError(f"Falha ao criar atalho: {output or code}")
+        raise RuntimeError(t("autostart.failed", output=output or code))
     return link
 
 

@@ -1,4 +1,4 @@
-"""Fluxo de ditado: atalho global/widget -> gravacao -> transcricao -> colagem."""
+"""Dictation flow: global hotkey/widget -> recording -> transcription -> paste."""
 
 from __future__ import annotations
 
@@ -9,10 +9,11 @@ from typing import Any
 
 from .asr import Transcriber
 from .audio import record_audio
+from .i18n import t
 from .logs import log
 from .output import beep, deliver
 
-# Estados observaveis (o widget usa para mudar de cor).
+# Observable states (the widget uses them to change colour).
 IDLE = "idle"
 LISTENING = "listening"
 TRANSCRIBING = "transcribing"
@@ -20,7 +21,7 @@ ERROR = "error"
 
 
 class Dictation:
-    """Estado do ditado. Use :meth:`toggle` no atalho global ou no widget."""
+    """Dictation state. Call :meth:`toggle` from the hotkey or the widget."""
 
     def __init__(self, cfg: dict[str, Any], on_state: Callable[[str], None] | None = None) -> None:
         self.cfg = cfg
@@ -31,7 +32,7 @@ class Dictation:
         self._lock = threading.Lock()
         self._restore_hwnd: int | None = None
 
-    # ------------------------------------------------------------------ estado
+    # ------------------------------------------------------------------ state
     def _set_state(self, state: str) -> None:
         if self.on_state is not None:
             try:
@@ -40,19 +41,19 @@ class Dictation:
                 pass
 
     def prepare(self) -> None:
-        """Baixa/carrega o modelo antes de aceitar o primeiro atalho."""
+        """Download/load the model before accepting the first hotkey press."""
         self.transcriber.load()
 
-    # ------------------------------------------------------------------ ditado
+    # ---------------------------------------------------------------- dictation
     def listen(
         self,
         allow_paste: bool = True,
         restore_hwnd: int | None = None,
     ) -> str:
-        """Grava uma fala, transcreve e entrega. Retorna o texto (ou "")."""
+        """Record one utterance, transcribe and deliver it. Returns the text (or "")."""
         self.prepare()
         beep(self.cfg, "start")
-        log("Ouvindo...")
+        log(t("log.listening"))
         self._set_state(LISTENING)
         try:
             audio, ok = record_audio(self.cfg, self.stop_event)
@@ -60,7 +61,7 @@ class Dictation:
             self._set_state(IDLE)
         if not ok or audio is None:
             beep(self.cfg, "error")
-            log("Nenhuma fala detectada.")
+            log(t("log.no_speech"))
             self._set_state(ERROR)
             return ""
 
@@ -73,17 +74,17 @@ class Dictation:
                 beep(self.cfg, "done")
             else:
                 beep(self.cfg, "error")
-                log("Transcricao vazia.")
+                log(t("log.empty_transcript"))
                 self._set_state(ERROR)
             return text
         finally:
             self._set_state(IDLE)
 
     def toggle(self, restore_hwnd: int | None = None) -> None:
-        """Inicia a gravacao ou encerra a atual.
+        """Start recording or stop the current one.
 
-        ``restore_hwnd`` e a janela que deve receber o Ctrl+V quando o ditado
-        foi disparado por um clique (widget) e o foco saiu do terminal.
+        ``restore_hwnd`` is the window that should receive the Ctrl+V when the
+        dictation was triggered by a click (widget) and focus moved away.
         """
         with self._lock:
             if self.busy:
@@ -97,10 +98,10 @@ class Dictation:
     def _worker(self) -> None:
         try:
             self.listen(restore_hwnd=self._restore_hwnd)
-        except Exception as exc:  # pragma: no cover - depende de hardware
+        except Exception as exc:  # pragma: no cover - hardware dependent
             beep(self.cfg, "error")
             self._set_state(ERROR)
-            log(f"Erro: {exc}\n{traceback.format_exc()}")
+            log(t("log.error", error=exc, traceback=traceback.format_exc()))
         finally:
             with self._lock:
                 self.busy = False

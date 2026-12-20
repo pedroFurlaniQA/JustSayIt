@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vozcode"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local voice dictation with voice-activity detection for Windows, made for the OpenCode terminal"
 readme = "README.md"
 license = { text = "MIT" }
@@ -24,7 +24,11 @@ classifiers = [
   "Environment :: Win32 (MS Windows)",
   "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
+  "Natural Language :: English",
   "Natural Language :: Portuguese (Brazilian)",
+  "Natural Language :: Spanish",
+  "Natural Language :: French",
+  "Natural Language :: German",
   "Operating System :: Microsoft :: Windows",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",

@@ -1,4 +1,4 @@
-"""Log simples em arquivo + console, com rotacao por tamanho."""
+"""Simple file + console logger with size-based rotation."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def log(message: str, quiet: bool = False) -> None:
         if _console_enabled and not quiet and sys.stdout is not None:
             try:
                 print(line, flush=True)
-            except (OSError, ValueError):
+            except (OSError, ValueError, UnicodeEncodeError):
                 pass
         if not _file_enabled:
             return

@@ -1,4 +1,4 @@
-"""Feedback sonoro e entrega do texto (colar, digitar ou enviar por CLI)."""
+"""Audio feedback and text delivery (paste, type or send through a CLI)."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import subprocess
 import time
 from typing import Any
 
+from .i18n import t
 from .logs import log
 
 _TONES = {
@@ -31,7 +32,7 @@ def beep(cfg: dict[str, Any], kind: str = "start") -> None:
             return
         except Exception:
             pass
-    try:  # reserva: campainha do terminal
+    try:  # fallback: terminal bell
         print("\a", end="", flush=True)
     except (OSError, ValueError):
         pass
@@ -44,7 +45,7 @@ def paste_text(cfg: dict[str, Any], text: str, restore_hwnd: int | None = None) 
     try:
         pyperclip.copy(text)
     except Exception as exc:
-        log(f"Area de transferencia indisponivel ({exc}); digitando o texto.")
+        log(t("log.clipboard_unavailable", error=exc))
         _restore_focus(restore_hwnd)
         keyboard.write(text, delay=0.004)
         return
@@ -59,25 +60,25 @@ def paste_text(cfg: dict[str, Any], text: str, restore_hwnd: int | None = None) 
 
 
 def _restore_focus(hwnd: int | None) -> None:
-    """Devolve o foco para a janela que estava ativa antes do clique no widget."""
+    """Give focus back to the window that was active before the widget click."""
     if not hwnd:
         return
     from . import focus
 
     if focus.focus_window(int(hwnd)):
-        log("Foco devolvido para a janela anterior.")
+        log(t("log.focus_restored"))
         time.sleep(0.12)
     else:
-        log("Nao consegui devolver o foco; o texto sera colado na janela atual.")
+        log(t("log.focus_failed"))
 
 
 def deliver(cfg: dict[str, Any], text: str, allow_paste: bool = True, restore_hwnd: int | None = None) -> None:
-    """Envia o texto transcrito para o destino configurado."""
+    """Send the transcript to the configured destination."""
     run_command = cfg.get("run_command")
     if run_command:
         args = shlex.split(str(run_command), posix=False) + [text]
         cwd = cfg.get("run_cwd") or os.getcwd()
-        log(f"Executando em {cwd}: {args[0]} ({len(text)} caracteres)")
+        log(t("log.running_command", cwd=cwd, command=args[0], chars=len(text)))
         subprocess.Popen(args, cwd=cwd)
         return
 
@@ -85,4 +86,4 @@ def deliver(cfg: dict[str, Any], text: str, allow_paste: bool = True, restore_hw
         return
 
     paste_text(cfg, text, restore_hwnd=restore_hwnd)
-    log("Texto colado no campo em foco.")
+    log(t("log.pasted"))

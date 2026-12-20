@@ -1,11 +1,13 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""Build do executavel Windows do VozCode (PyInstaller).
+"""Build of the VozCode Windows executable (PyInstaller).
 
     pyinstaller --noconfirm vozcode.spec
 
-Gera uma pasta dist/vozcode com vozcode.exe e as DLLs (ctranslate2,
-onnxruntime, etc.). O modelo Whisper NAO e embutido: ele e baixado no primeiro
-uso e fica no cache do Hugging Face do usuario.
+Produces the dist/vozcode folder with vozcode.exe and the DLLs (ctranslate2,
+onnxruntime, etc.). The Whisper model is NOT bundled: it is downloaded on the
+first run and stored in the user's Hugging Face cache. Locale catalogs are
+plain Python modules inside the package, so PyInstaller bundles them
+automatically.
 """
 
 from PyInstaller.utils.hooks import collect_all

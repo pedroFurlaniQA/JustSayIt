@@ -1,0 +1,281 @@
+# 🎙️ VozCode
+
+**Lokales Voice-Diktat für Windows, gebaut für [OpenCode](https://opencode.ai).**
+
+[English](README.md) | [Português (Brasil)](README.pt-BR.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md)
+
+Hotkey drücken (oder auf das schwebende Widget klicken), sprechen, und der Text landet im Prompt. Ein **Voice-Activity-Detector (VAD)** beendet die Aufnahme bei einer Pause, **Whisper** transkribiert lokal (Audio verlässt nie deinen PC) und der Text wird in das aktive Feld eingefügt — bereit zum Prüfen und Absenden.
+
+```
+Ctrl+Alt+D  →  "refaktoriere die Login-Funktion und führe die Tests aus"  →  Text im OpenCode-Prompt
+(oder auf das schwebende 🎙 klicken → aufnehmen → mit Ctrl+V in das zuvor aktive Fenster einfügen)
+```
+
+[![CI](https://github.com/pedroFurlaniQA/vozcode/actions/workflows/ci.yml/badge.svg)](https://github.com/pedroFurlaniQA/vozcode/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/pedroFurlaniQA/vozcode)](https://github.com/pedroFurlaniQA/vozcode/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![Windows](https://img.shields.io/badge/platform-Windows-0078D6.svg)](#voraussetzungen)
+
+---
+
+## Warum
+
+OpenCode hat keine Spracheingabe: Audio-Anhänge erreichen das Modell nie und es gibt keinen Mikrofon-Button. VozCode löst das auf Betriebssystem-Ebene und funktioniert daher in OpenCode, Terminals, Editoren und Browsern.
+
+- 🔒 **100 % lokal** — das Audio verlässt nie deinen Computer. Nur das Modell wird einmal heruntergeladen.
+- ⚡ **Kein Stopp-Button** — das VAD beendet die Aufnahme bei Stille.
+- 🎙 **Optionales schwebendes Widget** — klicken zum Aufnehmen; danach wird der Fokus auf das vorherige Fenster zurückgesetzt und mit `Ctrl+V` eingefügt.
+- 🌍 **Übersetzte Oberfläche** — standardmäßig Englisch, dazu Português (Brasil), Español, Français und Deutsch; das Setup wählt das passende Whisper-Modell für deine Sprache.
+- 🧠 **Projekt-Vokabular** — `initial_prompt` kennt Namen wie `OpenCode`, `commit`, `deploy`.
+- ⌨️ **Optionaler OpenCode-CLI-Modus** — Transkript per `opencode run "<Text>"` senden.
+
+## Voraussetzungen
+
+- Windows 10/11
+- Python 3.10+ (der Installer installiert es bei Bedarf über `winget`)
+- ~75 MB bis ~1,5 GB freier Speicher je nach gewähltem Whisper-Modell
+
+> Linux und macOS: Der Kern (VAD und Whisper) ist portabel, Hotkey, Signaltöne und Installer sind aber auf Windows ausgelegt. Beiträge sind willkommen.
+
+## Installation
+
+### Option 1 — Installer (empfohlen)
+
+```powershell
+git clone https://github.com/pedroFurlaniQA/vozcode.git
+cd vozcode
+powershell -ExecutionPolicy Bypass -File install.ps1
+```
+
+Das Skript erstellt eine isolierte Umgebung in `%LOCALAPPDATA%\vozcode`, installiert das Paket, startet **`vozcode setup`** (Oberflächensprache, Diktiersprache und Whisper-Modell), fügt den Befehl `vozcode` zum PATH hinzu und aktiviert den Autostart mit Windows (Standard-Hotkey: `Ctrl+Alt+D`).
+
+Alternativ direkt von GitHub:
+
+```powershell
+irm https://raw.githubusercontent.com/pedroFurlaniQA/vozcode/main/install.ps1 | iex
+```
+
+Installer-Optionen: `-Hotkey "ctrl+shift+d"`, `-UiLanguage pt_BR`, `-Language pt`, `-Quality fast|balanced|accurate`, `-Model small`, `-Widget`, `-NoDownload`, `-NoSetup`, `-NoAutostart`, `-NoPath`.
+
+### Option 2 — ausführbare Datei
+
+Lade `vozcode-windows-x64.zip` von [Releases](https://github.com/pedroFurlaniQA/vozcode/releases) herunter, entpacke sie und starte:
+
+```powershell
+.\vozcode.exe setup    # Sprache wählen und passendes Modell herunterladen
+.\vozcode.exe run
+```
+
+### Option 3 — pipx / pip
+
+```powershell
+pipx install vozcode
+vozcode setup
+vozcode run
+```
+
+## Setup und Sprachen
+
+`vozcode setup` ist ein kurzer CLI-Assistent (wird auch von `install.ps1` aufgerufen):
+
+1. **Oberflächensprache** — English, Português (Brasil), Español, Français oder Deutsch.
+2. **Diktiersprache** — die Sprache, in der du tatsächlich sprichst.
+3. **Modellqualität** — schnell (`tiny`), ausgewogen (`small`) oder genau (`medium`).
+
+Die Diktiersprache bestimmt, welches Whisper-Modell heruntergeladen wird, denn Whisper hat schnellere und genauere **nur-englische** Modelle (`.en`) neben den mehrsprachigen:
+
+| Diktiersprache | Schnell | Ausgewogen | Genau |
+| --- | --- | --- | --- |
+| Englisch (`en`) | `tiny.en` | `small.en` | `medium.en` |
+| Jede andere / auto | `tiny` | `small` | `medium` |
+
+Whisper transkribiert alle angebotenen Sprachen (`en`, `pt`, `es`, `fr`, `de`, `it`, `ja`, `zh`, `ru`) mit den mehrsprachigen Modellen. Die Auswahl wird in `config.json` gespeichert (`ui_language`, `language`, `model`) und das Modell nur einmal heruntergeladen.
+
+Starte es erneut, wenn du die Sprache wechselst, oder nutze Optionen für Skripte:
+
+```powershell
+vozcode setup                                   # interaktiv
+vozcode setup --ui-language de --language de --quality accurate
+vozcode setup --language en --quality fast      # tiny.en
+vozcode setup --yes                             # aktuelle Standardwerte übernehmen
+vozcode setup --language pt --no-download       # nur Einstellungen speichern
+```
+
+Für eine einzelne Ausführung ohne Config-Änderung: `vozcode --ui-language de doctor` oder `VOZCODE_UI_LANGUAGE=de`.
+
+## Verwendung
+
+```powershell
+vozcode run          # im Hintergrund auf den Hotkey warten (Ctrl+Alt+D)
+vozcode widget       # schwebendes Widget öffnen (klicken zum Aufnehmen und Einfügen)
+vozcode once         # eine Äußerung aufnehmen, transkribieren, einfügen, beenden
+vozcode setup        # Oberflächen-/Diktiersprache und Whisper-Modell wählen
+vozcode devices      # Mikrofone auflisten (für "device" in der Config)
+vozcode doctor       # Abhängigkeiten, Mikrofon, Modell, Widget und Hotkey prüfen
+vozcode config --open
+```
+
+Während der Aufnahme:
+
+| Aktion | Was passiert |
+| --- | --- |
+| Sprechen und ~1 s pausieren | Stoppt und transkribiert automatisch |
+| Hotkey erneut drücken (oder Widget klicken) | Beendet die Aufnahme sofort |
+| 6 s still bleiben | Bricht ab, ohne etwas einzufügen |
+| Hoher / tiefer / zwei tiefe Töne | Gestartet / Transkription / nichts erkannt |
+
+### Schwebendes Widget (optional)
+
+Das Widget ist ein kleiner, immer sichtbarer Button, gezeichnet mit Tkinter (keine externen Bilder oder neuen Abhängigkeiten):
+
+| Zustand | Farbe | Beschriftung |
+| --- | --- | --- |
+| Bereit | blau | — |
+| Aufnahme | rot | `aufnahme...` |
+| Transkription | bernstein | `transkribiere...` |
+| Nichts erkannt | grau | `nichts erkannt` |
+
+Beschriftungen und Menü folgen der gewählten Oberflächensprache.
+
+- **Klicken** zum Aufnehmen; erneut klicken (oder Stille) beendet die Aufnahme. Danach wird der Text mit `Ctrl+V` in das Fenster eingefügt, das vor dem Klick aktiv war.
+- **Ziehen** zum Verschieben; die Position wird in `%LOCALAPPDATA%\vozcode\widget.json` gespeichert.
+- **Rechtsklick**: Aufnehmen/Stopp, `config.json` öffnen, Widget beenden.
+
+Da der Klick dem Terminal den Fokus nimmt, merkt sich VozCode das letzte Vordergrundfenster, das nicht von VozCode stammt, holt den Fokus per `SetForegroundWindow` zurück und sendet erst dann `Ctrl+V`.
+
+Zusammen mit `vozcode run` öffnen (auch beim Autostart):
+
+```powershell
+vozcode config --set widget=true
+# oder einmalig:
+vozcode run --widget
+```
+
+> Das Widget nutzt das Tkinter, das mit Python unter Windows geliefert wird. Bei minimalen Installationen ohne Tk nutze nur den globalen Hotkey (`vozcode doctor` warnt).
+
+### Mit OpenCode
+
+1. `vozcode run` (oder Windows-Autostart) und optional `vozcode widget`.
+2. OpenCode öffnen und in den Prompt klicken.
+3. `Ctrl+Alt+D` (oder Widget klicken), sprechen, auf den Text warten.
+4. Prüfen und Enter drücken.
+
+OpenCode fügt mit `Ctrl+V` ein (`prompt.paste`), der Text kommt also als normales Einfügen an. Falls dein Terminal das nicht annimmt, nutze `"paste_mode": "shift+insert"` oder `"type"`.
+
+### Direkt über die CLI senden
+
+```json
+{
+  "run_command": "opencode run",
+  "run_cwd": "C:\\Pfad\\zu\\deinem\\Projekt"
+}
+```
+
+Jedes Diktat wird zu `opencode run "<Text>"` in diesem Ordner.
+
+## Konfiguration
+
+Datei: `%APPDATA%\vozcode\config.json` (wird beim ersten Start erstellt).
+
+| Schlüssel | Standard | Beschreibung |
+| --- | --- | --- |
+| `ui_language` | `en` | Oberflächensprache: `en`, `pt_BR`, `es`, `fr`, `de` oder `auto` (System) |
+| `hotkey` | `ctrl+alt+d` | Globaler Hotkey (Syntax der `keyboard`-Bibliothek) |
+| `suppress_hotkey` | `true` | Hotkey gelangt nicht an die aktive App |
+| `widget` | `false` | Schwebendes Widget mit `vozcode run` öffnen |
+| `model` | `small.en` | `tiny`, `base`, `small`, `medium`, `large-v3` (+ `.en` für nur Englisch) |
+| `language` | `en` | Diktiersprache (`auto` erkennt; siehe `vozcode setup`) |
+| `device` | `null` | Mikrofon (Nummer oder Name) |
+| `vad` | `webrtc` | `webrtc` oder `energy` (Ersatz) |
+| `vad_aggressiveness` | `2` | 0–3; in lauter Umgebung erhöhen |
+| `silence_ms` | `1000` | Stille, die die Äußerung beendet |
+| `start_timeout_s` | `6` | Wartezeit, bis du zu sprechen beginnst |
+| `max_record_s` | `120` | Maximale Länge einer Aufnahme |
+| `initial_prompt` | Fachbegriffe | Vokabular, das Whisper hilft |
+| `paste_mode` | `ctrl+v` | `ctrl+v`, `shift+insert` oder `type` |
+| `beep` | `true` | Signaltöne |
+| `run_command` / `run_cwd` | `null` | Per CLI senden statt einfügen |
+| `compute_type` | `int8` | `int8` (CPU), `float16`/`int8_float16` (GPU) |
+
+Per Kommandozeile setzen:
+
+```powershell
+vozcode config --set model=medium --set hotkey="ctrl+shift+d"
+```
+
+## Funktionsweise
+
+```
+┌───────────────┐   ┌────────────────┐   ┌──────────────┐   ┌──────────────────┐
+│ Hotkey/WIdget │ → │ 16-kHz-Aufnahme│ → │ VAD (WebRTC) │ → │ faster-whisper   │
+│               │   │ sounddevice    │   │ Sprache/Stille│  │ int8 auf CPU     │
+└───────────────┘   └────────────────┘   └──────────────┘   └────────┬─────────┘
+                                                                      ↓
+                                                 ┌───────────────────────────────┐
+                                                 │ einfügen (pyperclip + Ctrl+V) │
+                                                 │ oder `opencode run "<Text>"`  │
+                                                 └───────────────────────────────┘
+```
+
+| Modul | Aufgabe |
+| --- | --- |
+| `src/vozcode/audio.py` | Aufnahme, WebRTC-VAD (mit Energie-Fallback), Stille zuschneiden |
+| `src/vozcode/asr.py` | Modell laden und transkribieren |
+| `src/vozcode/app.py` | Diktat-Zustand (bereit/aufnehmen/transkribieren) und Umschalten |
+| `src/vozcode/setup.py` | Regeln Sprache → Whisper-Modell und der `setup`-Assistent |
+| `src/vozcode/i18n.py` + `locales/` | Übersetzbare Oberflächentexte (Englisch als Rückfall) |
+| `src/vozcode/output.py` | Einfügen, Tippen, Signaltöne und CLI-Versand |
+| `src/vozcode/focus.py` | Letztes externes Fenster merken und Fokus vor `Ctrl+V` zurückholen |
+| `src/vozcode/widget.py` | Schwebendes Tkinter-Widget (Klick, Ziehen, Menü, Farbzustände) |
+| `src/vozcode/cli.py` | `run`, `widget`, `once`, `file`, `devices`, `config`, `autostart`, `doctor`, `setup` |
+
+## Entwicklung
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check src tests
+powershell -ExecutionPolicy Bypass -File build.ps1   # baut die .exe
+```
+
+## Übersetzungen
+
+- **Oberfläche**: `src/vozcode/locales/<code>.py` mit denselben Schlüsseln wie `en.py` anlegen, in `locales/__init__.py` und `i18n.py` registrieren. `pytest` prüft, dass alle Kataloge dieselben Schlüssel und Platzhalter wie Englisch haben.
+- **Dokumentation**: `README.md` nach `README.<code>.md` kopieren, übersetzen und die Sprache oben in allen READMEs ergänzen.
+- **Installer (`install.ps1`)**: nur auf Englisch, wie bei den meisten Open-Source-Installs für Windows.
+
+## Fehlerbehebung
+
+| Symptom | Wahrscheinliche Ursache / Lösung |
+| --- | --- |
+| Fügt nicht in OpenCode ein | Cursor nicht im Prompt oder Terminal ohne `Ctrl+V`: `shift+insert`/`type` nutzen. Läuft OpenCode als Administrator, muss VozCode das auch. |
+| Widget fügt an falscher Stelle ein | Der Fokus geht an das zuletzt aktive Fenster vor dem Klick zurück; wurde es geschlossen/minimiert, landet der Text im aktuellen Fenster. |
+| Widget öffnet nicht | Tkinter fehlt in Python (`vozcode doctor` warnt); globalen Hotkey nutzen oder Python mit Tcl/Tk neu installieren. |
+| Hört nichts | `vozcode devices` und `device` setzen; `vad_aggressiveness: 1` testen. |
+| Schneidet Sprache ab | `silence_ms` erhöhen (z. B. 1500). |
+| Falsche Wörter | `model: medium` nutzen und Begriffe in `initial_prompt` ergänzen. |
+| Deutsches Diktat liefert seltsame Ergebnisse | Möglicherweise ein nur-englisches Modell: `vozcode setup` ausführen (oder `vozcode doctor` für eine Warnung). |
+| Hotkey funktioniert nicht | Eine andere App nutzt `Ctrl+Alt+D`; auf `ctrl+shift+d` oder `f9` wechseln mit `vozcode config --set hotkey=ctrl+shift+d`. |
+| Erster Start dauert lange | Das ist der einmalige Download des Whisper-Modells. |
+
+Log: `%LOCALAPPDATA%\vozcode\vozcode.log`.
+
+## Roadmap
+
+- [x] Klickbares schwebendes Widget mit Farbzuständen und Fokus-Wiederherstellung vor `Ctrl+V`
+- [x] Oberflächenübersetzungen (English, Português, Español, Français, Deutsch) und sprachabhängige Whisper-Modellwahl
+- [ ] Einstellungsfenster (Mikrofon, Hotkey, Modell) ohne JSON-Bearbeitung
+- [ ] Push-to-Talk (Hotkey gedrückt halten)
+- [ ] Tray-Icon mit Zustand (hört zu / transkribiert)
+- [ ] Linux-/macOS-Paketierung
+- [ ] Optionale Nachbearbeitung (Zeichensetzung, Sprachbefehle)
+
+## Mitwirken
+
+Lies [CONTRIBUTING.md](CONTRIBUTING.md) (auf Englisch). Ideen, Bugs und PRs sind willkommen — öffne ein Issue.
+
+## Lizenz
+
+[MIT](LICENSE) © Pedro Furlani

@@ -18,37 +18,49 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - name: Instalar dependencias
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
 
-      - name: Testes
+      - name: Run tests
         run: python -m pytest -q
 
-      - name: Gerar executavel
+      - name: Build executable
         run: python -m PyInstaller --noconfirm --clean vozcode.spec
 
-      - name: Empacotar
+      - name: Package
         shell: pwsh
         run: Compress-Archive -Path "dist/vozcode/*" -DestinationPath "dist/vozcode-windows-x64.zip"
 
-      - name: Publicar release
+      - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: dist/vozcode-windows-x64.zip
           generate_release_notes: true
           body: |
-            ## Instalar
+            ## Install
 
-            **Opção 1 — executável**
-            Baixe `vozcode-windows-x64.zip`, extraia e rode `vozcode.exe run`.
+            **Option 1 — executable**
+            Download `vozcode-windows-x64.zip`, extract it and run:
+            ```powershell
+            .\vozcode.exe setup
+            .\vozcode.exe run
+            ```
 
-            **Opção 2 — pipx/pip**
+            **Option 2 — installer script**
+            ```powershell
+            irm https://raw.githubusercontent.com/pedroFurlaniQA/vozcode/main/install.ps1 | iex
+            ```
+
+            **Option 3 — pipx/pip**
             ```powershell
             pipx install vozcode
+            vozcode setup
             vozcode run
             ```
 
-            O modelo Whisper é baixado no primeiro uso.
+            `vozcode setup` asks for the interface language, the dictation language and the model quality, then downloads the right Whisper model (English-only `.en` models for English, multilingual models for every other language). The model is downloaded only once.
+
+            Docs: [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)

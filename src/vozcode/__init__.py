@@ -1,3 +1,3 @@
-"""VozCode: ditado por voz local com deteccao de voz, feito para o OpenCode."""
+"""VozCode: local voice dictation with voice-activity detection, built for OpenCode."""
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

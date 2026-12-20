@@ -1,14 +1,14 @@
-# Contribuindo com o VozCode
+# Contributing to VozCode
 
-Obrigado pelo interesse! Este projeto é pequeno e aberto a ideias.
+Thanks for your interest! This project is small and open to ideas.
 
-## Antes de abrir uma issue
+## Before opening an issue
 
-- Rode `vozcode doctor` e cole a saída.
-- Inclua as últimas linhas de `%LOCALAPPDATA%\vozcode\vozcode.log`.
-- Diga a versão (`vozcode --version`), o Windows e o modelo usado.
+- Run `vozcode doctor` and paste the output.
+- Include the last lines of `%LOCALAPPDATA%\vozcode\vozcode.log`.
+- Mention the version (`vozcode --version`), your Windows version and the model in use.
 
-## Ambiente de desenvolvimento
+## Development environment
 
 ```powershell
 git clone https://github.com/pedroFurlaniQA/vozcode.git
@@ -18,21 +18,31 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Para testar o atalho sem esperar o modelo baixar, use `vozcode file <audio.wav> --stdout`.
+To test the pipeline without running the microphone, use `vozcode file <audio.wav> --stdout`.
 
-## Padrões do código
+## Code standards
 
-- Python 3.10+, tipagem nas funções públicas, `ruff` limpo (`ruff check src tests`).
-- Nada de rede em tempo de execução além do download do modelo.
-- Áudio nunca é gravado em disco nem enviado para servidores.
-- Mudanças de comportamento precisam de teste em `tests/` e entrada no `CHANGELOG.md`.
-- Comentários e docstrings em inglês; README e mensagens de usuário em português (há versão em inglês).
+- Python 3.10+, type hints on public functions, clean `ruff` (`ruff check src tests`).
+- No network access at runtime other than the one-time Whisper model download.
+- Audio is never written to disk or sent to servers.
+- Behavior changes need a test in `tests/` and an entry in `CHANGELOG.md`.
+- Code comments, docstrings, identifiers and logs are in English.
+- User-facing strings go through `vozcode.i18n.t("key")` with a matching entry in **every** catalog under `src/vozcode/locales/`. English (`en.py`) is the source and fallback; `pytest` fails if a catalog is missing a key or has different placeholders.
+
+## Translations
+
+Thank you for helping translate VozCode! Two kinds of files are involved:
+
+1. **Interface** — copy `src/vozcode/locales/en.py` to `src/vozcode/locales/<code>.py`, translate the values (keep the keys and `{placeholders}` intact), register it in `src/vozcode/locales/__init__.py` (`CATALOGS` and `NATIVE_NAMES`) and add its aliases to `src/vozcode/i18n.py`.
+2. **Documentation** — copy `README.md` to `README.<code>.md`, translate it, add the language to the switcher at the top of every README and mention it in `i18n.py` (`detect_system_language`) if the OS language should be auto-detected.
+
+You do not need to translate `install.ps1` or code comments. Machine-assisted translations are welcome as a first draft, but please review them for natural wording.
 
 ## Pull requests
 
-1. Abra uma issue descrevendo o problema ou a ideia.
-2. Faça um fork, crie um branch (`feat/minha-feature`) e commits pequenos.
-3. Garanta que `pytest` e `ruff` passam.
-4. Descreva no PR o que mudou e como testar.
+1. Open an issue describing the problem or idea.
+2. Fork the repo, create a branch (`feat/my-feature`) and keep commits small.
+3. Make sure `pytest` and `ruff` pass.
+4. Describe in the PR what changed and how to test it.
 
-Ao contribuir, você concorda que sua contribuição é licenciada sob a MIT.
+By contributing you agree that your contribution is licensed under the MIT License.

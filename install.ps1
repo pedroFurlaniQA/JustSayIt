@@ -1,28 +1,38 @@
 <#
 .SYNOPSIS
-    Instala o VozCode (ditado por voz local) no Windows.
+    Installs VozCode (local voice dictation) on Windows.
 
 .DESCRIPTION
-    Cria um ambiente Python isolado em %LOCALAPPDATA%\vozcode, instala o pacote,
-    adiciona o comando "vozcode" ao PATH do usuario e configura o inicio automatico.
+    Creates an isolated Python environment in %LOCALAPPDATA%\vozcode, installs
+    the package, asks for the interface language, dictation language and model
+    quality (picking and downloading the right Whisper model), adds the
+    "vozcode" command to the user PATH and enables autostart.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File install.ps1
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File install.ps1 -Model medium -Hotkey "ctrl+shift+d" -Widget -NoAutostart
+    powershell -ExecutionPolicy Bypass -File install.ps1 -Language pt -Quality accurate -Hotkey "ctrl+shift+d" -Widget -NoAutostart
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File install.ps1 -Language en -Model small.en -NoDownload -NoSetup
 
 .EXAMPLE
     irm https://raw.githubusercontent.com/pedroFurlaniQA/vozcode/main/install.ps1 | iex
 #>
 [CmdletBinding()]
 param(
-    [string]$Model = "small",
-    [string]$Language = "pt",
     [string]$Hotkey = "ctrl+alt+d",
+    [string]$UiLanguage = "",
+    [string]$Language = "",
+    [ValidateSet("", "fast", "balanced", "accurate")]
+    [string]$Quality = "",
+    [string]$Model = "",
     [switch]$Widget,
     [switch]$NoAutostart,
-    [switch]$NoPath
+    [switch]$NoPath,
+    [switch]$NoSetup,
+    [switch]$NoDownload
 )
 
 $ErrorActionPreference = "Stop"
@@ -48,7 +58,7 @@ function Find-Python {
 }
 
 Write-Host ""
-Write-Host "VozCode - ditado por voz local para o OpenCode" -ForegroundColor White
+Write-Host "VozCode - local voice dictation for OpenCode" -ForegroundColor White
 Write-Host ""
 
 $root = Join-Path $env:LOCALAPPDATA "vozcode"
@@ -56,53 +66,77 @@ $venv = Join-Path $root "venv"
 $bin = Join-Path $root "bin"
 $python = Join-Path $venv "Scripts\python.exe"
 
-Write-Step "Procurando Python 3.10+"
+Write-Step "Looking for Python 3.10+"
 $py = Find-Python
 if (-not $py) {
-    Write-Warn "Python 3.10+ nao encontrado."
+    Write-Warn "Python 3.10+ not found."
     if (Get-Command winget -ErrorAction SilentlyContinue) {
-        Write-Step "Instalando Python 3.12 via winget"
+        Write-Step "Installing Python 3.12 via winget"
         winget install --id Python.Python.3.12 --exact --silent --accept-package-agreements --accept-source-agreements
         $py = Find-Python
     }
     if (-not $py) {
-        throw "Instale o Python 3.10+ (https://www.python.org/downloads/) e rode este script de novo."
+        throw "Install Python 3.10+ (https://www.python.org/downloads/) and run this script again."
     }
 }
-Write-Ok "Python encontrado."
+Write-Ok "Python found."
 
 if (-not (Test-Path $python)) {
-    Write-Step "Criando ambiente isolado em $venv"
+    Write-Step "Creating isolated environment in $venv"
     $venvArgs = $py.Args + @("-m", "venv", $venv)
     & $py.Exe @venvArgs
-    if ($LASTEXITCODE -ne 0) { throw "Falha ao criar o ambiente Python." }
+    if ($LASTEXITCODE -ne 0) { throw "Failed to create the Python environment." }
 }
-Write-Ok "Ambiente pronto."
+Write-Ok "Environment ready."
 
-Write-Step "Instalando o VozCode e dependencias (pode demorar alguns minutos)"
+Write-Step "Installing VozCode and dependencies (this may take a few minutes)"
 & $python -m pip install --upgrade pip --quiet
 $localProject = $null
 if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot "pyproject.toml"))) {
     $localProject = $PSScriptRoot
 }
 if ($localProject) {
-    Write-Ok "Instalando a partir da pasta local: $localProject"
+    Write-Ok "Installing from local folder: $localProject"
     & $python -m pip install --quiet $localProject
 } else {
     & $python -m pip install --quiet vozcode
 }
 if ($LASTEXITCODE -ne 0) {
-    throw "Falha ao instalar o pacote. Veja a mensagem acima."
+    throw "Failed to install the package. See the message above."
 }
-Write-Ok "Instalado."
+Write-Ok "Installed."
 
-Write-Step "Configurando valores padrao"
+if (-not $NoSetup) {
+    Write-Step "Choosing language and Whisper model"
+    $setupArgs = @("-m", "vozcode", "setup")
+    if ($UiLanguage) { $setupArgs += @("--ui-language", $UiLanguage) }
+    if ($Language) { $setupArgs += @("--language", $Language) }
+    if ($Quality) { $setupArgs += @("--quality", $Quality) }
+    if ($Model) { $setupArgs += @("--model", $Model) }
+    if ($NoDownload) { $setupArgs += "--no-download" }
+    & $python @setupArgs
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warn "'vozcode setup' did not finish; run 'vozcode setup' later to choose your language and model."
+    }
+}
+
+Write-Step "Saving preferences"
 $widgetValue = if ($Widget) { "true" } else { "false" }
-& $python -m vozcode config --set "model=$Model" --set "language=$Language" --set "hotkey=$Hotkey" --set "widget=$widgetValue"
-if ($LASTEXITCODE -ne 0) { Write-Warn "Nao consegui gravar o config; rode 'vozcode config --open' depois." }
+$configArgs = @("-m", "vozcode", "config", "--set", "hotkey=$Hotkey", "--set", "widget=$widgetValue")
+if ($NoSetup) {
+    if ($Language) { $configArgs += @("--set", "language=$Language") }
+    if ($UiLanguage) { $configArgs += @("--set", "ui_language=$UiLanguage") }
+    if ($Model) {
+        $configArgs += @("--set", "model=$Model")
+    } elseif ($Language -and $Language -ne "en") {
+        $configArgs += @("--set", "model=small")
+    }
+}
+& $python @configArgs
+if ($LASTEXITCODE -ne 0) { Write-Warn "Could not write the config; run 'vozcode config --open' later." }
 
 if (-not $NoPath) {
-    Write-Step "Adicionando o comando 'vozcode' ao PATH do usuario"
+    Write-Step "Adding the 'vozcode' command to the user PATH"
     New-Item -ItemType Directory -Force -Path $bin | Out-Null
     $shimPath = Join-Path $bin "vozcode.cmd"
     $shim = "@echo off`r`n`"$python`" -m vozcode %*`r`n"
@@ -112,26 +146,36 @@ if (-not $NoPath) {
     if ($userPath -notlike "*$bin*") {
         $newPath = ($userPath.TrimEnd(";") + ";" + $bin).TrimStart(";")
         [Environment]::SetEnvironmentVariable("Path", $newPath, "User")
-        Write-Ok "PATH atualizado (abra um terminal novo para usar 'vozcode')."
+        Write-Ok "PATH updated (open a new terminal to use 'vozcode')."
     } else {
-        Write-Ok "PATH ja configurado."
+        Write-Ok "PATH already configured."
     }
 }
 
 if (-not $NoAutostart) {
-    Write-Step "Configurando inicio automatico com o Windows"
+    Write-Step "Configuring autostart with Windows"
     & $python -m vozcode autostart install
 }
 
+$resolved = & $python -c "from vozcode.config import load_config; c = load_config(create=False); print(c['model']); print(c['language']); print(c['ui_language'])" 2>$null
+$modelShown = if ($resolved -and $resolved.Count -ge 3) { $resolved[0] } else { "small.en" }
+$langShown = if ($resolved -and $resolved.Count -ge 3) { $resolved[1] } else { "en" }
+$uiShown = if ($resolved -and $resolved.Count -ge 3) { $resolved[2] } else { "en" }
+
 Write-Host ""
-Write-Host "Pronto!" -ForegroundColor Green
+Write-Host "Done!" -ForegroundColor Green
 Write-Host ""
-Write-Host "  Atalho:  $Hotkey"
-Write-Host "  Iniciar: vozcode run        (ou: $python -m vozcode run)"
-Write-Host "  Testar:  vozcode once"
-Write-Host "  Ajuda:   vozcode --help"
-Write-Host "  Widget:  vozcode widget   (ou: vozcode config --set widget=true)"
-Write-Host "  Config:  vozcode config --open"
+Write-Host "  Hotkey:    $Hotkey"
+Write-Host "  Language:  $langShown  (interface: $uiShown)"
+Write-Host "  Model:     $modelShown"
+Write-Host "  Start:     vozcode run        (or: $python -m vozcode run)"
+Write-Host "  Try it:    vozcode once"
+Write-Host "  Widget:    vozcode widget     (or: vozcode config --set widget=true)"
+Write-Host "  Setup:     vozcode setup      (change language / model later)"
+Write-Host "  Help:      vozcode --help"
+Write-Host "  Config:    vozcode config --open"
 Write-Host ""
-Write-Host "O modelo '$Model' e baixado no primeiro uso (uma vez so)." -ForegroundColor DarkGray
-Write-Host ""
+if ($NoDownload -or $NoSetup) {
+    Write-Host "The '$modelShown' model is downloaded on first use (once)." -ForegroundColor DarkGray
+    Write-Host ""
+}

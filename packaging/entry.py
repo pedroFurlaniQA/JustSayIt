@@ -1,4 +1,4 @@
-"""Ponto de entrada usado pelo PyInstaller para gerar vozcode.exe."""
+"""Entry point used by PyInstaller to build vozcode.exe."""
 
 import sys
 

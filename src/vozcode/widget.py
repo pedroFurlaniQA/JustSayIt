@@ -1,12 +1,12 @@
-"""Widget flutuante opcional: clique para gravar, o texto e colado via Ctrl+V.
+"""Optional floating widget: click to record, text is pasted with Ctrl+V.
 
-O widget e uma pequena bolinha sempre visivel (arraste para mover). Ao clicar:
+The widget is a small always-on-top button (drag to move). On click:
 
-    azul (pronto) -> vermelho (gravando) -> laranja (transcrevendo) -> cola
+    blue (idle) -> red (recording) -> amber (transcribing) -> paste
 
-Como o clique tira o foco do terminal, o widget lembra qual janela estava ativa
-e devolve o foco para ela antes de enviar o Ctrl+V. Assim o texto cai no prompt
-do OpenCode (ou em qualquer outro app) e nao no proprio widget.
+Because clicking steals focus from the terminal, the widget remembers which
+window was active and restores focus to it before sending Ctrl+V, so the text
+lands in the OpenCode prompt (or any other app), not in the widget itself.
 """
 
 from __future__ import annotations
@@ -21,27 +21,33 @@ from typing import Any
 from . import focus
 from .app import ERROR, IDLE, LISTENING, TRANSCRIBING, Dictation
 from .config import config_path, state_dir
+from .i18n import t
 from .logs import log
 
-# Paleta por estado: (cor do circulo, cor do icone, cor da borda, cor da pilula)
+# Palette per state: (circle fill, icon colour, border colour, caption pill)
 _PALETTE = {
     IDLE: ("#2563eb", "#ffffff", "#1d4ed8", "#1d4ed8"),
     LISTENING: ("#dc2626", "#ffffff", "#b91c1c", "#991b1b"),
     TRANSCRIBING: ("#d97706", "#ffffff", "#b45309", "#b45309"),
     ERROR: ("#475569", "#fca5a5", "#334155", "#334155"),
 }
-_CAPTIONS = {
-    LISTENING: "gravando...",
-    TRANSCRIBING: "transcrevendo...",
-    ERROR: "nada detectado",
-}
-_KEY = "#010203"  # cor magica para recorte transparente no Windows
+_KEY = "#010203"  # magic colour for transparent clipping on Windows
 _SIZE = 104
 _HEIGHT = 112
 _RADIUS = 30
-_CX, _CY = _SIZE // 2, 38  # centro do circulo
+_CX, _CY = _SIZE // 2, 38  # circle centre
 _PILL_TOP, _PILL_BOTTOM = _HEIGHT - 28, _HEIGHT - 8
 _FLASH_S = 1.0
+
+
+def _caption(state: str) -> str:
+    if state == LISTENING:
+        return t("widget.listening")
+    if state == TRANSCRIBING:
+        return t("widget.transcribing")
+    if state == ERROR:
+        return t("widget.error")
+    return ""
 
 
 def _pos_file() -> Path:
@@ -69,14 +75,14 @@ def _save_pos(x: int, y: int) -> None:
 
 
 class VozCodeWidget:
-    """Botao flutuante desenhado em Tkinter (sem imagens externas)."""
+    """Floating button drawn with Tkinter (no external images)."""
 
     def __init__(self, root: tk.Tk, dictation: Dictation, cfg: dict[str, Any]) -> None:
         self.root = root
         self.dictation = dictation
         self.cfg = cfg
         self.tracker = focus.ForegroundTracker()
-        self._incoming = IDLE  # ultimo estado recebido do Dictation (outra thread)
+        self._incoming = IDLE  # last state received from Dictation (other thread)
         self._state = IDLE
         self._flash_until = 0.0
         self._dragging = False
@@ -92,7 +98,7 @@ class VozCodeWidget:
         self._poll_focus()
         self._sync()
 
-    # ------------------------------------------------------------------ janela
+    # ------------------------------------------------------------------ window
     def _setup_window(self) -> None:
         root = self.root
         root.title("VozCode")
@@ -101,7 +107,7 @@ class VozCodeWidget:
         try:
             root.wm_attributes("-transparentcolor", _KEY)
         except tk.TclError:
-            pass  # outros SOs: fica um quadrado com fundo escuro
+            pass  # other OSes: stays a dark square background
 
         pos = _load_pos()
         if pos is None:
@@ -115,14 +121,14 @@ class VozCodeWidget:
         self.canvas.configure(cursor="hand2")
 
         c = self.canvas
-        # sombra
+        # shadow
         c.create_oval(_CX - _RADIUS + 1, _CY - _RADIUS + 3, _CX + _RADIUS + 1, _CY + _RADIUS + 3,
                       fill="#000000", outline="", stipple="gray50", tags=("shadow",))
-        # circulo principal
+        # main circle
         self.circle = c.create_oval(_CX - _RADIUS, _CY - _RADIUS, _CX + _RADIUS, _CY + _RADIUS,
                                     fill=_PALETTE[IDLE][0], outline=_PALETTE[IDLE][2], width=2, tags=("circle",))
 
-        # icone do microfone (capsula + arco + haste + base)
+        # microphone icon (capsule + arc + stem + base)
         icon = "#ffffff"
         self._icon_items = [
             c.create_oval(_CX - 7, _CY - 18, _CX + 7, _CY - 4, fill=icon, outline="", tags=("icon",)),
@@ -134,7 +140,7 @@ class VozCodeWidget:
             c.create_line(_CX - 6, _CY + 22, _CX + 6, _CY + 22, fill=icon, width=3, tags=("icon",)),
         ]
 
-        # pilula de legenda (escondida quando ocioso; largura acompanha o texto)
+        # caption pill (hidden when idle; width follows the text)
         self._pill_items = [
             c.create_oval(0, 0, 0, 0, fill="#111827", outline="", tags=("pill",)),
             c.create_oval(0, 0, 0, 0, fill="#111827", outline="", tags=("pill",)),
@@ -153,13 +159,13 @@ class VozCodeWidget:
         c.bind("<Enter>", self._on_enter)
         c.bind("<Leave>", self._on_leave)
 
-    # ------------------------------------------------------------------ visual
+    # ------------------------------------------------------------------- visual
     def _display_state(self) -> str:
         if time.monotonic() < self._flash_until:
             return ERROR
         return self._state
 
-    # ------------------------------------------------------------------ eventos
+    # ------------------------------------------------------------------- events
     def _on_enter(self, _event: Any = None) -> None:
         self._hover = True
         self._draw()
@@ -197,10 +203,10 @@ class VozCodeWidget:
 
     def _on_menu(self, event: Any) -> None:
         menu = tk.Menu(self.root, tearoff=0)
-        menu.add_command(label="Gravar / parar", command=self.trigger)
-        menu.add_command(label="Abrir config.json", command=self._open_config)
+        menu.add_command(label=t("widget.menu.record"), command=self.trigger)
+        menu.add_command(label=t("widget.menu.config"), command=self._open_config)
         menu.add_separator()
-        menu.add_command(label="Sair do widget", command=self.quit)
+        menu.add_command(label=t("widget.menu.quit"), command=self.quit)
         try:
             menu.tk_popup(event.x_root, event.y_root)
         finally:
@@ -218,9 +224,9 @@ class VozCodeWidget:
             except Exception:
                 pass
 
-    # ------------------------------------------------------------------ acoes
+    # ------------------------------------------------------------------ actions
     def trigger(self) -> None:
-        """Clique no widget: grava/para e depois cola via Ctrl+V."""
+        """Widget click: record/stop and then paste with Ctrl+V."""
         self.dictation.toggle(restore_hwnd=self.tracker.last)
 
     def quit(self) -> None:
@@ -231,13 +237,13 @@ class VozCodeWidget:
         except tk.TclError:
             pass
 
-    # ------------------------------------------------------------------ loops
+    # -------------------------------------------------------------------- loops
     def _poll_focus(self) -> None:
         self.tracker.poll()
         self.root.after(150, self._poll_focus)
 
     def _set_incoming(self, state: str) -> None:
-        """Chamado pelo Dictation (de qualquer thread)."""
+        """Called by Dictation (from any thread)."""
         self._incoming = state
 
     def _sync(self) -> None:
@@ -283,7 +289,7 @@ class VozCodeWidget:
         self.canvas.itemconfigure(self.circle, fill=fill, outline=outline)
         for item in self._icon_items:
             self.canvas.itemconfigure(item, fill=icon)
-        caption = _CAPTIONS.get(state, "")
+        caption = _caption(state)
         if caption:
             for item in self._pill_items:
                 self.canvas.itemconfigure(item, fill=pill)
@@ -291,11 +297,11 @@ class VozCodeWidget:
 
 
 def run_widget(dictation: Dictation, cfg: dict[str, Any]) -> int:
-    """Abre o widget e bloqueia ate o usuario escolher 'Sair do widget'."""
+    """Open the widget and block until the user picks quit."""
     try:
         root = tk.Tk()
     except tk.TclError as exc:
-        log(f"Tkinter indisponivel ({exc}); o widget precisa do Tk instalado com o Python.")
+        log(t("log.tk_missing", error=exc))
         return 2
 
     widget = VozCodeWidget(root, dictation, cfg)
@@ -303,7 +309,7 @@ def run_widget(dictation: Dictation, cfg: dict[str, Any]) -> int:
     widget._draw()
     if focus.IS_WINDOWS:
         widget.tracker.start()
-    log("Widget aberto: clique para gravar, arraste para mover, botao direito para mais opcoes.")
+    log(t("log.widget_opened"))
     root.protocol("WM_DELETE_WINDOW", widget.quit)
     try:
         root.mainloop()
