@@ -9,7 +9,43 @@ permissions:
   contents: write
 
 jobs:
+  build-dist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Check tag matches package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import os
+          import tomllib
+          from pathlib import Path
+
+          version = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+          tag = os.environ["TAG"]
+          assert tag == f"v{version}", f"tag {tag} does not match pyproject version {version}"
+          PY
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-package
+          path: dist/*
+
   windows-exe:
+    needs: build-dist
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,34 +69,65 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path "dist/JustSayIt/*" -DestinationPath "dist/JustSayIt-windows-x64.zip"
 
+      - name: Download Python distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: python-package
+          path: dist/
+
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/JustSayIt-windows-x64.zip
+          files: |
+            dist/JustSayIt-windows-x64.zip
+            dist/*.whl
+            dist/*.tar.gz
           generate_release_notes: true
           body: |
             ## Install
 
-            **Option 1 — executable**
-            Download `JustSayIt-windows-x64.zip`, extract it and run:
-            ```powershell
-            .\JustSayIt.exe setup
-            .\JustSayIt.exe run
-            ```
-
-            **Option 2 — installer script**
-            ```powershell
-            irm https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/install.ps1 | iex
-            ```
-
-            **Option 3 — pipx/pip**
+            **Option 1 — PyPI (pipx/pip)**
             ```powershell
             pipx install justsayit
             JustSayIt setup
             JustSayIt run
             ```
 
+            **Option 2 — Windows executable**
+            Download `JustSayIt-windows-x64.zip`, extract it and run:
+            ```powershell
+            .\JustSayIt.exe setup
+            .\JustSayIt.exe run
+            ```
+
+            **Option 3 — installer script**
+            ```powershell
+            irm https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/install.ps1 | iex
+            ```
+
             `JustSayIt setup` asks for the interface language, the dictation language and the model quality, then downloads the right Whisper model (English-only `.en` models for English, multilingual models for every other language). The model is downloaded only once.
 
-            Docs: [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+            Docs: [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: [build-dist, windows-exe]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/justsayit/
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: python-package
+          path: dist/
+
+      - name: Publish package distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/

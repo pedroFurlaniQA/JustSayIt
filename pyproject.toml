@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "justsayit"
-version = "0.4.0"
+version = "0.4.1"
 description = "Local voice dictation with voice-activity detection for Windows, made for the OpenCode terminal"
 readme = "README.md"
 license = { text = "MIT" }
@@ -48,13 +48,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pyinstaller>=6.6", "ruff>=0.6"]
+dev = ["pytest>=8", "pyinstaller>=6.6", "ruff>=0.6", "build>=1.2"]
 
 [project.scripts]
 JustSayIt = "justsayit.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/pedroFurlaniQA/JustSayIt"
+PyPI = "https://pypi.org/project/justsayit/"
+Releases = "https://github.com/pedroFurlaniQA/JustSayIt/releases"
 Issues = "https://github.com/pedroFurlaniQA/JustSayIt/issues"
 Changelog = "https://github.com/pedroFurlaniQA/JustSayIt/blob/main/CHANGELOG.md"
 

@@ -1,8 +1,19 @@
+import re
+from pathlib import Path
+
 import numpy as np
 
+import justsayit
 from justsayit.asr import clean_text
 from justsayit.audio import EnergyVad, trim_silence
 from justsayit.config import DEFAULTS, apply_overrides, load_config, save_config
+
+
+def test_package_version_matches_pyproject():
+    root = Path(__file__).resolve().parents[1]
+    pyproject = (root / "pyproject.toml").read_text(encoding="utf-8")
+    match = re.search(r'^version = "([^"]+)"', pyproject, flags=re.M)
+    assert match and justsayit.__version__ == match.group(1)
 
 
 def _tone(rate: int, seconds: float, freq: float = 220.0) -> np.ndarray:
