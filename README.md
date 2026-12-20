@@ -1,27 +1,66 @@
-# 🎙️ JustSayIt
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/docs/assets/logo-dark.svg">
+    <img alt="JustSayIt: local voice dictation. Speak, pause, paste." src="https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/docs/assets/logo-light.svg" width="760">
+  </picture>
+</p>
 
-**Local voice dictation for Windows, built for [OpenCode](https://opencode.ai).**
+<!-- languages:start -->
+<p align="center">
+  <b>English</b> |
+  <a href="README.pt-BR.md">Português</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.de.md">Deutsch</a> |
+  <a href="README.zh-CN.md">简体中文</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.ko.md">한국어</a>
+</p>
+<!-- languages:end -->
 
-[English](README.md) | [Português (Brasil)](README.pt-BR.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md)
+<p align="center">
+  <a href="https://github.com/pedroFurlaniQA/JustSayIt/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/pedroFurlaniQA/JustSayIt?style=flat&logo=github&label=stars"></a>
+  <a href="https://pypi.org/project/justsayit/"><img alt="PyPI" src="https://img.shields.io/pypi/v/justsayit?logo=pypi&logoColor=white&label=pypi"></a>
+  <a href="https://pepy.tech/projects/justsayit"><img alt="Downloads" src="https://img.shields.io/pepy/dt/justsayit?label=downloads"></a>
+  <a href="https://github.com/pedroFurlaniQA/JustSayIt/actions/workflows/ci.yml"><img alt="Test suite" src="https://img.shields.io/github/actions/workflow/status/pedroFurlaniQA/JustSayIt/ci.yml?branch=main&logo=githubactions&logoColor=white&label=test%20suite"></a>
+  <a href="https://pypi.org/project/justsayit/"><img alt="Python versions" src="https://img.shields.io/pypi/pyversions/justsayit?logo=python&logoColor=white"></a>
+  <a href="https://github.com/pedroFurlaniQA/JustSayIt/releases"><img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/pedroFurlaniQA/JustSayIt?label=license"></a>
+  <a href="https://github.com/astral-sh/ruff"><img alt="Ruff" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json"></a>
+</p>
 
-Press a hotkey (or click the floating widget), speak, and the text lands in the prompt. A **voice-activity detector (VAD)** stops the recording when you pause, **Whisper** transcribes locally (audio never leaves your machine), and the text is pasted into the focused field — ready to review and send.
-
-```
-Ctrl+Alt+D  →  "refactor the login function and run the tests"  →  text in the OpenCode prompt
-(or click the floating 🎙 widget → records → pastes with Ctrl+V into the window that was active)
-```
-
-[![CI](https://github.com/pedroFurlaniQA/JustSayIt/actions/workflows/ci.yml/badge.svg)](https://github.com/pedroFurlaniQA/JustSayIt/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/pedroFurlaniQA/JustSayIt)](https://github.com/pedroFurlaniQA/JustSayIt/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
-[![Windows](https://img.shields.io/badge/platform-Windows-0078D6.svg)](#requirements)
+<p align="center">
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#who-it-is-for">Who it is for</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#setup-and-languages">Languages</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#troubleshooting">Troubleshooting</a> ·
+  <a href="#roadmap">Roadmap</a>
+</p>
 
 ---
 
-## Why
+> **just say it** /dʒʌst seɪ ɪt/ *(phrase)*: skip the keyboard — press a hotkey, say what you mean, pause, and your words are in the prompt.
 
-OpenCode has no voice input: audio attachments never reach the model and there is no microphone button. JustSayIt solves it at the OS level, so it works in OpenCode, terminals, editors and browsers.
+**Want to dictate into [OpenCode](https://opencode.ai), your terminal, your editor or any browser field — without your voice ever leaving your PC?**
+
+`JustSayIt` is a local voice-dictation tool for Windows. It records while you speak, stops by itself when you pause, transcribes with Whisper on your own computer and pastes the text into the focused field — ready to review and send. It answers three questions:
+
+| Question | Answer |
+|---|---|
+| **What it does** | Listens through your microphone, detects the end of your speech (VAD), transcribes locally with Whisper and pastes the text with `Ctrl+V` (or sends it with `opencode run`). The audio never leaves your machine. |
+| **What it is for** | Dictating prompts, commit messages, issues, chat replies and notes into OpenCode, terminals, editors, browsers and any app with a text field. |
+| **How to use it** | Install with `install.ps1`, the `.exe` from Releases or `pipx install justsayit`; run `JustSayIt setup` once; then press `Ctrl+Alt+D`, speak, pause and press Enter. Optional: `JustSayIt widget` adds a floating click-to-dictate button. |
+
+## What it does
+
+Press a hotkey (or click the floating widget), speak, and the text lands in the prompt. A **voice-activity detector (VAD)** stops the recording when you pause, **Whisper** transcribes locally (audio never leaves your machine), and the text is pasted into the focused field with `Ctrl+V` — ready to review and send.
+
+`Ctrl+Alt+D` → speak → pause → text in the prompt — or click the floating 🎙 widget, which records and pastes with `Ctrl+V` into the window that was active before the click.
 
 - 🔒 **Fully local** — the audio never leaves your computer. Only the model is downloaded once.
 - ⚡ **No stop button** — VAD ends the recording on silence.
@@ -29,6 +68,28 @@ OpenCode has no voice input: audio attachments never reach the model and there i
 - 🌍 **Translated interface** — English by default, with Português (Brasil), Español, Français and Deutsch; setup picks the right Whisper model for your language.
 - 🧠 **Project vocabulary** — `initial_prompt` teaches names like `OpenCode`, `commit`, `deploy`.
 - ⌨️ **Optional OpenCode CLI mode** — send the transcript with `opencode run "<text>"`.
+
+## Who it is for
+
+- **OpenCode and AI coding-agent users** — OpenCode has no voice input: audio attachments never reach the model and there is no microphone button. JustSayIt solves it at the OS level, so it works in OpenCode, terminals, editors and browsers.
+- **Developers who live in the terminal** — dictate commit messages, PR descriptions, issue reports and prompts without switching to the mouse.
+- **Anyone who types all day** — support agents, writers and note-takers can use it in any app with a text field, with a review step before sending.
+- **People who prefer speaking to typing** — fewer keystrokes and less wrist strain.
+- **Privacy-minded users** — no account, no API key, no cloud: the model runs on your PC and the audio is never uploaded.
+
+## Quick start
+
+```powershell
+git clone https://github.com/pedroFurlaniQA/JustSayIt.git
+cd JustSayIt
+powershell -ExecutionPolicy Bypass -File install.ps1   # installs, runs JustSayIt setup, adds the PATH command and autostart
+```
+
+1. Answer the three setup questions: **interface language**, **dictation language** and **model quality**.
+2. Open OpenCode (or any app with a text field) and click where the text should go.
+3. Press `Ctrl+Alt+D`, speak, pause for ~1 second — review the text and press Enter.
+
+> Prefer a single file? Download `JustSayIt-windows-x64.zip` from [Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases), extract it and run `.\JustSayIt.exe setup`, then `.\JustSayIt.exe run`. Prefer pip? `pipx install justsayit`.
 
 ## Requirements
 
@@ -38,7 +99,7 @@ OpenCode has no voice input: audio attachments never reach the model and there i
 
 > Linux and macOS: the core (VAD and Whisper) is portable, but the global hotkey, beeps and installer target Windows. Contributions are welcome.
 
-## Install
+## Installation
 
 ### Option 1 — installer (recommended)
 
@@ -207,15 +268,16 @@ JustSayIt config --set model=medium --set hotkey="ctrl+shift+d"
 ## How it works
 
 ```
-┌──────────┐   ┌───────────────┐   ┌──────────────┐   ┌──────────────────┐
-│ hotkey   │ → │ 16 kHz capture│ → │ VAD (WebRTC) │ → │ faster-whisper   │
-│ / widget │   │ sounddevice   │   │ speech/silence│  │ int8 on CPU      │
-└──────────┘   └───────────────┘   └──────────────┘   └────────┬─────────┘
-                                                               ↓
-                                          ┌───────────────────────────────┐
-                                          │ paste (pyperclip + Ctrl+V) or │
-                                          │ `opencode run "<text>"`       │
-                                          └───────────────────────────────┘
+┌──────────┐   ┌────────────────┐   ┌──────────────────┐   ┌────────────────┐
+│ hotkey / │ → │ 16 kHz capture │ → │ VAD (WebRTC)     │ → │ faster-whisper │
+│ widget   │   │ sounddevice    │   │ speech / silence │   │ int8 on CPU    │
+└──────────┘   └────────────────┘   └──────────────────┘   └────────┬───────┘
+                                                                    │
+                                                                    ↓
+                                                     ┌────────────────────────────┐
+                                                     │ paste (pyperclip + Ctrl+V) │
+                                                     │ or opencode run "<text>"   │
+                                                     └────────────────────────────┘
 ```
 
 | Module | Responsibility |
@@ -240,10 +302,12 @@ python -m venv .venv
 powershell -ExecutionPolicy Bypass -File build.ps1   # builds the .exe
 ```
 
+`tests/test_readme.py` keeps the documentation in sync: every translation links every other one, keeps the same headings, the same header (logo and badges) and the same commands as the English README.
+
 ## Translations
 
 - **Interface**: add `src/justsayit/locales/<code>.py` with the same keys as `en.py`, register it in `locales/__init__.py` and `i18n.py`. `pytest` checks that every catalog has the same keys and placeholders as English.
-- **Documentation**: copy `README.md` to `README.<code>.md`, translate it and add the language to the switcher at the top of every README.
+- **READMEs**: the English `README.md` is the source; translations live in `README.pt-BR.md`, `README.es.md`, `README.fr.md`, `README.de.md`, `README.zh-CN.md`, `README.ja.md` and `README.ko.md`. Copy `README.md`, translate it, add the language to the bar in every README and run `pytest` (`tests/test_readme.py` checks that structure, links and commands stay in sync).
 - **Installer (`install.ps1`)**: English only, like the Windows installers of most open-source projects.
 
 ## Troubleshooting

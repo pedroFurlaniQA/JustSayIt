@@ -1,0 +1,347 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/docs/assets/logo-dark.svg">
+    <img alt="JustSayIt: local voice dictation. Speak, pause, paste." src="https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/docs/assets/logo-light.svg" width="760">
+  </picture>
+</p>
+
+<!-- languages:start -->
+<p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.pt-BR.md">Português</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.de.md">Deutsch</a> |
+  <b>简体中文</b> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.ko.md">한국어</a>
+</p>
+<!-- languages:end -->
+
+<p align="center">
+  <a href="https://github.com/pedroFurlaniQA/JustSayIt/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/pedroFurlaniQA/JustSayIt?style=flat&logo=github&label=stars"></a>
+  <a href="https://pypi.org/project/justsayit/"><img alt="PyPI" src="https://img.shields.io/pypi/v/justsayit?logo=pypi&logoColor=white&label=pypi"></a>
+  <a href="https://pepy.tech/projects/justsayit"><img alt="Downloads" src="https://img.shields.io/pepy/dt/justsayit?label=downloads"></a>
+  <a href="https://github.com/pedroFurlaniQA/JustSayIt/actions/workflows/ci.yml"><img alt="Test suite" src="https://img.shields.io/github/actions/workflow/status/pedroFurlaniQA/JustSayIt/ci.yml?branch=main&logo=githubactions&logoColor=white&label=test%20suite"></a>
+  <a href="https://pypi.org/project/justsayit/"><img alt="Python versions" src="https://img.shields.io/pypi/pyversions/justsayit?logo=python&logoColor=white"></a>
+  <a href="https://github.com/pedroFurlaniQA/JustSayIt/releases"><img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/pedroFurlaniQA/JustSayIt?label=license"></a>
+  <a href="https://github.com/astral-sh/ruff"><img alt="Ruff" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json"></a>
+</p>
+
+<p align="center">
+  <a href="#它做什么">它做什么</a> ·
+  <a href="#适合谁用">适合谁用</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#安装">安装</a> ·
+  <a href="#初始设置与语言">语言</a> ·
+  <a href="#使用方法">使用方法</a> ·
+  <a href="#配置">配置</a> ·
+  <a href="#工作原理">工作原理</a> ·
+  <a href="#故障排查">故障排查</a> ·
+  <a href="#路线图">路线图</a>
+</p>
+
+> 本文是[英文 README](README.md) 的译文；如与英文版有出入，以英文版为准。
+
+---
+
+> **just say it** /dʒʌst seɪ ɪt/ *（英语："直接说出来"）*：放下键盘——按一下热键，说出你的意思，停顿一下，文字就进入输入框。
+
+**想在 [OpenCode](https://opencode.ai)、终端、编辑器或浏览器的任何输入框里说话输入，同时让声音始终留在本机吗？**
+
+`JustSayIt` 是一款面向 Windows 的本地语音听写工具。它会一直录音直到你停顿，自动停下，用 Whisper 在你自己的电脑上转写，并把文字粘贴到当前输入框——检查一下就能发送。它回答三个问题：
+
+| 问题 | 回答 |
+|---|---|
+| **它做什么** | 通过麦克风收音，检测说话结束（VAD），用 Whisper 在本地转写，再用 `Ctrl+V` 把文字粘贴到当前输入框（或通过 `opencode run` 发送）。音频不会离开你的电脑。 |
+| **它用来做什么** | 向 OpenCode、终端、编辑器、浏览器以及任何带文本框的应用口述提示词、提交说明、issue、聊天回复和笔记。 |
+| **怎么使用** | 用 `install.ps1`、Releases 里的 `.exe` 或 `pipx install justsayit` 安装；运行一次 `JustSayIt setup`；然后按 `Ctrl+Alt+D`，说话，停顿，按回车。可选：`JustSayIt widget` 会添加一个悬浮的点击听写按钮。 |
+
+## 它做什么
+
+按一下热键（或点击悬浮小组件），说话，文字就会出现在输入框里。**语音活动检测（VAD）** 会在你停顿时结束录音，**Whisper** 在本地转写（音频不会离开你的电脑），然后文字通过 `Ctrl+V` 粘贴到当前输入框——可以先检查再发送。
+
+`Ctrl+Alt+D` → 说话 → 停顿 → 文字进入输入框——或者点击悬浮的 🎙 小组件，它会录音并用 `Ctrl+V` 粘贴到点击前处于活动状态的窗口。
+
+- 🔒 **完全本地** —— 音频不会离开你的电脑。只有模型需要下载一次。
+- ⚡ **无需停止按钮** —— VAD 会在静音时结束录音。
+- 🎙 **可选悬浮小组件** —— 点击开始录音；结束后会把焦点还给之前的窗口并用 `Ctrl+V` 粘贴。
+- 🌍 **界面已翻译** —— 默认英语，另有 Português (Brasil)、Español、Français 和 Deutsch；setup 会为你的语言选择正确的 Whisper 模型。
+- 🧠 **项目词汇表** —— `initial_prompt` 可以教会它 `OpenCode`、`commit`、`deploy` 这类名称。
+- ⌨️ **可选的 OpenCode CLI 模式** —— 用 `opencode run "<text>"` 发送转写内容。
+
+## 适合谁用
+
+- **OpenCode 和 AI 编程代理的用户** —— OpenCode 没有语音输入：音频附件永远不会传给模型，也没有麦克风按钮。JustSayIt 在操作系统层面解决这个问题，因此在 OpenCode、终端、编辑器和浏览器中都能用。
+- **整天待在终端里的开发者** —— 口述提交说明、PR 描述、issue 报告和提示词，不用把手离开键盘。
+- **所有整天打字的人** —— 客服、作者和记笔记的人都能在任何带文本框的应用里使用，发送前还能检查一遍。
+- **更喜欢说话而不是打字的人** —— 更少按键，手腕更轻松。
+- **注重隐私的用户** —— 不需要账号、API 密钥或云端：模型在你的电脑上运行，音频从不上传。
+
+## 快速开始
+
+```powershell
+git clone https://github.com/pedroFurlaniQA/JustSayIt.git
+cd JustSayIt
+powershell -ExecutionPolicy Bypass -File install.ps1   # 安装、运行 JustSayIt setup、把命令加入 PATH 并启用开机自启
+```
+
+1. 回答 setup 的三个问题：**界面语言**、**听写语言**和**模型质量**。
+2. 打开 OpenCode（或任何带文本框的应用），点击要输入文字的位置。
+3. 按 `Ctrl+Alt+D`，说话，停顿约 1 秒——检查文字后按回车。
+
+> 想要单个文件？从 [Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases) 下载 `JustSayIt-windows-x64.zip`，解压后运行 `.\JustSayIt.exe setup`，再运行 `.\JustSayIt.exe run`。想用 pip？`pipx install justsayit`。
+
+## 系统要求
+
+- Windows 10/11
+- Python 3.10+（如有需要，安装脚本可通过 `winget` 安装）
+- 根据所选 Whisper 模型，需要约 75 MB 到 1.5 GB 的可用空间
+
+> Linux 和 macOS：核心部分（VAD 和 Whisper）可以移植，但全局热键、提示音和安装脚本面向 Windows。欢迎贡献。
+
+## 安装
+
+### 方式 1 —— 安装脚本（推荐）
+
+```powershell
+git clone https://github.com/pedroFurlaniQA/JustSayIt.git
+cd JustSayIt
+powershell -ExecutionPolicy Bypass -File install.ps1
+```
+
+脚本会在 `%LOCALAPPDATA%\justsayit` 创建独立环境，安装软件包，运行 **`JustSayIt setup`**（界面语言、听写语言和 Whisper 模型），把 `JustSayIt` 命令加入 PATH，并启用随 Windows 开机自启（默认热键：`Ctrl+Alt+D`）。
+
+也可以直接从 GitHub 运行：
+
+```powershell
+irm https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/install.ps1 | iex
+```
+
+安装脚本选项：`-Hotkey "ctrl+shift+d"`、`-UiLanguage pt_BR`、`-Language pt`、`-Quality fast|balanced|accurate`、`-Model small`、`-Widget`、`-NoDownload`、`-NoSetup`、`-NoAutostart`、`-NoPath`。
+
+### 方式 2 —— 可执行文件
+
+从 [Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases) 下载 `JustSayIt-windows-x64.zip`，解压后运行：
+
+```powershell
+.\JustSayIt.exe setup    # 选择语言并下载合适的模型
+.\JustSayIt.exe run
+```
+
+### 方式 3 —— pipx / pip
+
+```powershell
+pipx install justsayit
+JustSayIt setup
+JustSayIt run
+```
+
+## 初始设置与语言
+
+`JustSayIt setup` 是一个简短的命令行向导（`install.ps1` 也会调用它）：
+
+1. **界面语言** —— English、Português (Brasil)、Español、Français 或 Deutsch。
+2. **听写语言** —— 你实际会说的语言。
+3. **模型质量** —— 快速（`tiny`）、均衡（`small`）或精确（`medium`）。
+
+听写语言决定下载哪个 Whisper 模型，因为 Whisper 除了多语言模型，还有更快、更准确的 **仅英语** 模型（`.en`）：
+
+| 听写语言 | 快速 | 均衡 | 精确 |
+| --- | --- | --- | --- |
+| 英语（`en`） | `tiny.en` | `small.en` | `medium.en` |
+| 其他 / 自动 | `tiny` | `small` | `medium` |
+
+Whisper 可以用多语言模型转写所有支持的听写语言（`en`、`pt`、`es`、`fr`、`de`、`it`、`ja`、`zh`、`ru`）。选择会保存到 `config.json`（`ui_language`、`language`、`model`），模型只下载一次。
+
+切换语言时重新运行即可，也可以在脚本中传入参数：
+
+```powershell
+JustSayIt setup                                   # 交互式
+JustSayIt setup --ui-language pt_BR --language pt --quality accurate
+JustSayIt setup --language en --quality fast      # tiny.en
+JustSayIt setup --yes                             # 接受当前默认值
+JustSayIt setup --language pt --no-download       # 只保存设置
+```
+
+如果只想为单次运行切换界面语言而不改配置，可以用 `JustSayIt --ui-language pt_BR doctor` 或设置 `JUSTSAYIT_UI_LANGUAGE=pt_BR`。
+
+## 使用方法
+
+```powershell
+JustSayIt run          # 后台运行，等待热键（Ctrl+Alt+D）
+JustSayIt widget       # 打开悬浮小组件（点击录音并粘贴）
+JustSayIt once         # 录一句话、转写、粘贴后退出
+JustSayIt setup        # 选择界面/听写语言和 Whisper 模型
+JustSayIt devices      # 列出麦克风（用于在配置中设置 "device"）
+JustSayIt doctor       # 检查依赖、麦克风、模型、小组件和热键
+JustSayIt config --open
+```
+
+录音时：
+
+| 操作 | 会发生什么 |
+| --- | --- |
+| 说话后停顿约 1 秒 | 自动停止并转写 |
+| 再次按热键（或点击小组件） | 立即停止录音 |
+| 保持静音 6 秒 | 取消，不粘贴任何内容 |
+| 高音 / 低音 / 两声低音 | 已开始 / 转写中 / 未检测到语音 |
+
+### 悬浮小组件（可选）
+
+小组件是一个始终可见的小按钮，用 Tkinter 绘制（不需要外部图片或新依赖）：
+
+| 状态 | 颜色 | 文字 |
+| --- | --- | --- |
+| 就绪 | 蓝色 | — |
+| 录音中 | 红色 | `recording...` |
+| 转写中 | 琥珀色 | `transcribing...` |
+| 未检测到 | 灰色 | `nothing detected` |
+
+文字和菜单跟随你选择的界面语言（界面提供英语、葡萄牙语、西班牙语、法语和德语）。
+
+- **点击** 开始录音；再次点击（或停顿）结束。转写结果会用 `Ctrl+V` 粘贴到点击前处于活动状态的窗口。
+- **拖动** 可以移动位置；位置保存在 `%LOCALAPPDATA%\justsayit\widget.json`。
+- **右键**：录音/停止、打开 `config.json`、退出。
+
+点击小组件会抢走终端的焦点，所以 JustSayIt 会记住最后一个不属于自己的前台窗口，调用 `SetForegroundWindow` 把焦点还回去，然后才发送 `Ctrl+V`。
+
+让 `JustSayIt run` 同时打开它（包括开机自启）：
+
+```powershell
+JustSayIt config --set widget=true
+# 或者只运行一次：
+JustSayIt run --widget
+```
+
+> 小组件使用 Windows 版 Python 自带的 Tkinter。在缺少 Tk 的极简安装中，只使用全局热键即可（`JustSayIt doctor` 会给出警告）。
+
+### 配合 OpenCode 使用
+
+1. 运行 `JustSayIt run`（或使用 Windows 开机自启），需要的话再运行 `JustSayIt widget`。
+2. 打开 OpenCode，点击输入框。
+3. 按 `Ctrl+Alt+D`（或点击小组件），说话，等待文字出现。
+4. 检查后按回车。
+
+OpenCode 把 `prompt.paste` 绑定到 `Ctrl+V`，所以转写内容会像普通粘贴一样进入。如果你的终端不接受，可以设置 `"paste_mode": "shift+insert"` 或 `"type"`。
+
+### 通过 CLI 直接发送
+
+```json
+{
+  "run_command": "opencode run",
+  "run_cwd": "C:\\path\\to\\your\\project"
+}
+```
+
+每次听写都会在该目录下变成一次 `opencode run "<text>"` 调用。
+
+## 配置
+
+文件：`%APPDATA%\justsayit\config.json`（首次运行时创建）。
+
+| 键 | 默认值 | 说明 |
+| --- | --- | --- |
+| `ui_language` | `en` | 界面语言：`en`、`pt_BR`、`es`、`fr`、`de` 或 `auto`（跟随系统） |
+| `hotkey` | `ctrl+alt+d` | 全局热键（`keyboard` 库的语法） |
+| `suppress_hotkey` | `true` | 不让热键传到当前应用 |
+| `widget` | `false` | 随 `JustSayIt run` 打开悬浮小组件 |
+| `model` | `small.en` | `tiny`、`base`、`small`、`medium`、`large-v3`（英语专用加 `.en`） |
+| `language` | `en` | 听写语言（`auto` 自动检测；见 `JustSayIt setup`） |
+| `device` | `null` | 麦克风（编号或名称） |
+| `vad` | `webrtc` | `webrtc` 或 `energy`（备用） |
+| `vad_aggressiveness` | `2` | 0–3；环境嘈杂时调高 |
+| `silence_ms` | `1000` | 判定说话结束的静音时长 |
+| `start_timeout_s` | `6` | 等待你开始说话的秒数 |
+| `max_record_s` | `120` | 单次录音的最长时间 |
+| `initial_prompt` | 技术词汇 | 帮助 Whisper 识别词汇的提示 |
+| `paste_mode` | `ctrl+v` | `ctrl+v`、`shift+insert` 或 `type` |
+| `beep` | `true` | 提示音 |
+| `run_command` / `run_cwd` | `null` | 通过 CLI 发送而不是粘贴 |
+| `compute_type` | `int8` | `int8`（CPU）、`float16`/`int8_float16`（GPU） |
+
+通过命令行设置：
+
+```powershell
+JustSayIt config --set model=medium --set hotkey="ctrl+shift+d"
+```
+
+## 工作原理
+
+```
+┌──────────┐   ┌────────────────┐   ┌──────────────────┐   ┌────────────────┐
+│ hotkey / │ → │ 16 kHz capture │ → │ VAD (WebRTC)     │ → │ faster-whisper │
+│ widget   │   │ sounddevice    │   │ speech / silence │   │ int8 on CPU    │
+└──────────┘   └────────────────┘   └──────────────────┘   └────────┬───────┘
+                                                                    │
+                                                                    ↓
+                                                     ┌────────────────────────────┐
+                                                     │ paste (pyperclip + Ctrl+V) │
+                                                     │ or opencode run "<text>"   │
+                                                     └────────────────────────────┘
+```
+
+| 模块 | 职责 |
+| --- | --- |
+| `src/justsayit/audio.py` | 采集、WebRTC VAD（带能量回退）、静音裁剪 |
+| `src/justsayit/asr.py` | 加载模型和转写 |
+| `src/justsayit/app.py` | 听写状态（空闲/录音/转写）和切换 |
+| `src/justsayit/setup.py` | 语言 → Whisper 模型规则和 `setup` 向导 |
+| `src/justsayit/i18n.py` + `locales/` | 可翻译的界面消息（英语回退） |
+| `src/justsayit/output.py` | 粘贴、键入、提示音和 CLI 发送 |
+| `src/justsayit/focus.py` | 记住最后一个外部窗口并在 `Ctrl+V` 前恢复焦点 |
+| `src/justsayit/widget.py` | Tkinter 悬浮小组件（点击、拖动、菜单、颜色状态） |
+| `src/justsayit/cli.py` | `run`、`widget`、`once`、`file`、`devices`、`config`、`autostart`、`doctor`、`setup` |
+
+## 开发
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check src tests
+powershell -ExecutionPolicy Bypass -File build.ps1   # 构建 .exe
+```
+
+`tests/test_readme.py` 让文档保持一致：每个译文都链接其他所有译文，并与英文 README 拥有相同的标题结构、相同的页眉（logo 和徽章）以及相同的命令。
+
+## 翻译
+
+- **界面**：按 `en.py` 的键创建 `src/justsayit/locales/<code>.py`，在 `locales/__init__.py` 和 `i18n.py` 中注册。`pytest` 会检查每个语言目录的键和占位符是否与英文一致。
+- **README**：英文 `README.md` 是源文件；译文位于 `README.pt-BR.md`、`README.es.md`、`README.fr.md`、`README.de.md`、`README.zh-CN.md`、`README.ja.md` 和 `README.ko.md`。复制 `README.md` 并翻译，把该语言加入所有 README 顶部的语言栏，然后运行 `pytest`（`tests/test_readme.py` 会检查结构、链接和命令）。
+- **安装脚本（`install.ps1`）**：仅提供英文，和大多数开源 Windows 安装脚本一样。
+
+## 故障排查
+
+| 症状 | 可能原因 / 解决方法 |
+| --- | --- |
+| 无法粘贴到 OpenCode | 光标不在输入框内，或终端不支持 `Ctrl+V`：改用 `shift+insert`/`type`。如果 OpenCode 以管理员身份运行，JustSayIt 也必须以管理员身份运行。 |
+| 小组件粘贴到错误位置 | 焦点会回到点击前最后活动的窗口；如果它已关闭或最小化，文字会落到当前窗口。 |
+| 小组件打不开 | Python 缺少 Tkinter（`JustSayIt doctor` 会警告）；使用全局热键，或重新安装带 Tcl/Tk 的 Python。 |
+| 听不到声音 | 运行 `JustSayIt devices` 并设置 `device`；试试 `vad_aggressiveness: 1`。 |
+| 说话被截断 | 增大 `silence_ms`（例如 1500）。 |
+| 识别错词 | 使用 `model: medium`，并把专业词汇加入 `initial_prompt`。 |
+| 非英语听写结果奇怪 | 可能是仅英语模型：运行 `JustSayIt setup`（或运行 `JustSayIt doctor` 查看警告）。 |
+| 热键不起作用 | 其他应用占用了 `Ctrl+Alt+D`；用 `JustSayIt config --set hotkey=ctrl+shift+d` 改成 `ctrl+shift+d` 或 `f9`。 |
+| 第一次运行很慢 | 这是一次性的 Whisper 模型下载。 |
+
+日志：`%LOCALAPPDATA%\justsayit\justsayit.log`。
+
+## 路线图
+
+- [x] 可点击的悬浮小组件，带颜色状态和 `Ctrl+V` 前的焦点恢复
+- [x] 界面翻译（English、Português、Español、Français、Deutsch）和按语言选择 Whisper 模型
+- [ ] 无需编辑 JSON 的偏好设置窗口（麦克风、热键、模型）
+- [ ] 按住说话（push-to-talk）
+- [ ] 带状态的托盘图标（监听中 / 转写中）
+- [ ] Linux/macOS 打包
+- [ ] 可选后处理（标点、语音命令）
+
+## 参与贡献
+
+阅读 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。欢迎提出想法、报告 bug 和提交 PR——开一个 issue 即可。
+
+## 许可证
+
+[MIT](LICENSE) © Pedro Furlani

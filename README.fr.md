@@ -1,27 +1,68 @@
-# 🎙️ JustSayIt
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/docs/assets/logo-dark.svg">
+    <img alt="JustSayIt: local voice dictation. Speak, pause, paste." src="https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/docs/assets/logo-light.svg" width="760">
+  </picture>
+</p>
 
-**Dictée vocale locale pour Windows, conçue pour [OpenCode](https://opencode.ai).**
+<!-- languages:start -->
+<p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.pt-BR.md">Português</a> |
+  <a href="README.es.md">Español</a> |
+  <b>Français</b> |
+  <a href="README.de.md">Deutsch</a> |
+  <a href="README.zh-CN.md">简体中文</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.ko.md">한국어</a>
+</p>
+<!-- languages:end -->
 
-[English](README.md) | [Português (Brasil)](README.pt-BR.md) | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md)
+<p align="center">
+  <a href="https://github.com/pedroFurlaniQA/JustSayIt/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/pedroFurlaniQA/JustSayIt?style=flat&logo=github&label=stars"></a>
+  <a href="https://pypi.org/project/justsayit/"><img alt="PyPI" src="https://img.shields.io/pypi/v/justsayit?logo=pypi&logoColor=white&label=pypi"></a>
+  <a href="https://pepy.tech/projects/justsayit"><img alt="Downloads" src="https://img.shields.io/pepy/dt/justsayit?label=downloads"></a>
+  <a href="https://github.com/pedroFurlaniQA/JustSayIt/actions/workflows/ci.yml"><img alt="Test suite" src="https://img.shields.io/github/actions/workflow/status/pedroFurlaniQA/JustSayIt/ci.yml?branch=main&logo=githubactions&logoColor=white&label=test%20suite"></a>
+  <a href="https://pypi.org/project/justsayit/"><img alt="Python versions" src="https://img.shields.io/pypi/pyversions/justsayit?logo=python&logoColor=white"></a>
+  <a href="https://github.com/pedroFurlaniQA/JustSayIt/releases"><img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/pedroFurlaniQA/JustSayIt?label=license"></a>
+  <a href="https://github.com/astral-sh/ruff"><img alt="Ruff" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json"></a>
+</p>
 
-Appuyez sur un raccourci (ou cliquez sur le widget flottant), parlez, et le texte apparaît dans le prompt. Un **détecteur d'activité vocale (VAD)** arrête l'enregistrement dès que vous marquez une pause, **Whisper** transcrit localement (l'audio ne quitte jamais votre machine) et le texte est collé dans le champ actif — prêt à relire et à envoyer.
+<p align="center">
+  <a href="#ce-quil-fait">Ce qu'il fait</a> ·
+  <a href="#à-qui-il-sadresse">À qui il s'adresse</a> ·
+  <a href="#démarrage-rapide">Démarrage rapide</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#setup-et-langues">Langues</a> ·
+  <a href="#utilisation">Utilisation</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#fonctionnement">Fonctionnement</a> ·
+  <a href="#dépannage">Dépannage</a> ·
+  <a href="#feuille-de-route">Feuille de route</a>
+</p>
 
-```
-Ctrl+Alt+D  →  "refactorise la fonction de connexion et lance les tests"  →  texte dans le prompt d'OpenCode
-(ou cliquez sur le 🎙 flottant → enregistre → colle avec Ctrl+V dans la fenêtre qui était active)
-```
-
-[![CI](https://github.com/pedroFurlaniQA/JustSayIt/actions/workflows/ci.yml/badge.svg)](https://github.com/pedroFurlaniQA/JustSayIt/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/pedroFurlaniQA/JustSayIt)](https://github.com/pedroFurlaniQA/JustSayIt/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
-[![Windows](https://img.shields.io/badge/platform-Windows-0078D6.svg)](#prérequis)
+> Ceci est une traduction du [README anglais](README.md). En cas de différence entre les versions, la version anglaise prévaut.
 
 ---
 
-## Pourquoi
+> **just say it** /dʒʌst seɪ ɪt/ *(anglais : « dis-le, tout simplement »)* : laissez le clavier — appuyez sur un raccourci, dites ce que vous voulez, marquez une pause, et le texte est dans le prompt.
 
-OpenCode n'a pas de saisie vocale : les pièces jointes audio n'atteignent jamais le modèle et il n'y a pas de bouton microphone. JustSayIt règle le problème au niveau du système, donc il fonctionne dans OpenCode, les terminaux, les éditeurs et les navigateurs.
+**Envie de dicter dans [OpenCode](https://opencode.ai), votre terminal, votre éditeur ou n'importe quel champ du navigateur — sans que votre voix quitte votre PC ?**
+
+`JustSayIt` est un outil de dictée vocale locale pour Windows. Il enregistre pendant que vous parlez, s'arrête tout seul quand vous marquez une pause, transcrit avec Whisper sur votre propre ordinateur et colle le texte dans le champ actif — prêt à relire et à envoyer. Il répond à trois questions :
+
+| Question | Réponse |
+|---|---|
+| **Ce qu'il fait** | Écoute via votre microphone, détecte la fin de la parole (VAD), transcrit localement avec Whisper et colle le texte avec `Ctrl+V` (ou l'envoie avec `opencode run`). L'audio ne quitte jamais votre machine. |
+| **À quoi il sert** | Dicter des prompts, messages de commit, issues, réponses de chat et notes dans OpenCode, les terminaux, les éditeurs, les navigateurs et toute application avec un champ de texte. |
+| **Comment l'utiliser** | Installez avec `install.ps1`, le `.exe` des Releases ou `pipx install justsayit` ; lancez `JustSayIt setup` une fois ; puis appuyez sur `Ctrl+Alt+D`, parlez, faites une pause et appuyez sur Entrée. En option : `JustSayIt widget` ajoute un bouton flottant pour cliquer et dicter. |
+
+## Ce qu'il fait
+
+Appuyez sur un raccourci (ou cliquez sur le widget flottant), parlez, et le texte apparaît dans le prompt. Un **détecteur d'activité vocale (VAD)** arrête l'enregistrement dès que vous marquez une pause, **Whisper** transcrit localement (l'audio ne quitte jamais votre machine) et le texte est collé dans le champ actif avec `Ctrl+V` — prêt à relire et à envoyer.
+
+`Ctrl+Alt+D` → parlez → pause → texte dans le prompt — ou cliquez sur le widget 🎙 flottant, qui enregistre et colle avec `Ctrl+V` dans la fenêtre qui était active avant le clic.
 
 - 🔒 **100 % local** : l'audio ne quitte jamais votre ordinateur. Seul le modèle est téléchargé une fois.
 - ⚡ **Pas de bouton d'arrêt** : le VAD met fin à l'enregistrement au silence.
@@ -29,6 +70,28 @@ OpenCode n'a pas de saisie vocale : les pièces jointes audio n'atteignent jamai
 - 🌍 **Interface traduite** : anglais par défaut, avec Português (Brasil), Español, Français et Deutsch ; le setup choisit le bon modèle Whisper pour votre langue.
 - 🧠 **Vocabulaire du projet** : `initial_prompt` apprend des noms comme `OpenCode`, `commit`, `deploy`.
 - ⌨️ **Mode CLI OpenCode optionnel** : envoyer la transcription avec `opencode run "<texte>"`.
+
+## À qui il s'adresse
+
+- **Aux utilisateurs d'OpenCode et d'agents de code IA** — OpenCode n'a pas de saisie vocale : les pièces jointes audio n'atteignent jamais le modèle et il n'y a pas de bouton microphone. JustSayIt règle le problème au niveau du système, donc il fonctionne dans OpenCode, les terminaux, les éditeurs et les navigateurs.
+- **Aux développeurs qui vivent dans le terminal** — dictez messages de commit, descriptions de PR, rapports d'issue et prompts sans lâcher le clavier.
+- **À tous ceux qui tapent toute la journée** — support, rédaction, prise de notes : utilisez-le dans toute application avec un champ de texte, avec une étape de relecture avant l'envoi.
+- **À ceux qui préfèrent parler qu'écrire** — moins de frappes et moins de tension au poignet.
+- **Aux personnes soucieuses de la confidentialité** — pas de compte, pas de clé d'API, pas de cloud : le modèle tourne sur votre PC et l'audio n'est jamais envoyé.
+
+## Démarrage rapide
+
+```powershell
+git clone https://github.com/pedroFurlaniQA/JustSayIt.git
+cd JustSayIt
+powershell -ExecutionPolicy Bypass -File install.ps1   # installe, lance JustSayIt setup, ajoute la commande au PATH et active le démarrage automatique
+```
+
+1. Répondez aux trois questions du setup : **langue de l'interface**, **langue de dictée** et **qualité du modèle**.
+2. Ouvrez OpenCode (ou toute application avec un champ de texte) et cliquez là où le texte doit aller.
+3. Appuyez sur `Ctrl+Alt+D`, parlez, faites une pause d'~1 seconde — relisez le texte et appuyez sur Entrée.
+
+> Vous préférez un seul fichier ? Téléchargez `JustSayIt-windows-x64.zip` depuis [Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases), extrayez-le et lancez `.\JustSayIt.exe setup`, puis `.\JustSayIt.exe run`. Vous préférez pip ? `pipx install justsayit`.
 
 ## Prérequis
 
@@ -96,13 +159,13 @@ Relancez-le à chaque changement de langue, ou passez des options pour les scrip
 
 ```powershell
 JustSayIt setup                                   # interactif
-JustSayIt setup --ui-language fr --language fr --quality accurate
+JustSayIt setup --ui-language pt_BR --language pt --quality accurate
 JustSayIt setup --language en --quality fast      # tiny.en
 JustSayIt setup --yes                             # accepte les valeurs par défaut actuelles
 JustSayIt setup --language pt --no-download       # enregistre seulement les réglages
 ```
 
-Pour traduire une seule exécution sans toucher au config : `JustSayIt --ui-language fr doctor` ou `JUSTSAYIT_UI_LANGUAGE=fr`.
+Pour traduire une seule exécution sans toucher au config : `JustSayIt --ui-language pt_BR doctor` ou `JUSTSAYIT_UI_LANGUAGE=pt_BR`.
 
 ## Utilisation
 
@@ -168,7 +231,7 @@ OpenCode colle avec `Ctrl+V` (`prompt.paste`), le texte arrive donc comme un col
 ```json
 {
   "run_command": "opencode run",
-  "run_cwd": "C:\\chemin\\de\\votre\\projet"
+  "run_cwd": "C:\\path\\to\\your\\project"
 }
 ```
 
@@ -207,15 +270,16 @@ JustSayIt config --set model=medium --set hotkey="ctrl+shift+d"
 ## Fonctionnement
 
 ```
-┌────────────────┐   ┌────────────────┐   ┌──────────────┐   ┌──────────────────┐
-│ raccourci /    │ → │ capture 16 kHz │ → │ VAD (WebRTC) │ → │ faster-whisper   │
-│ widget         │   │ sounddevice    │   │ parole/silence│  │ int8 sur CPU     │
-└────────────────┘   └────────────────┘   └──────────────┘   └────────┬─────────┘
-                                                                      ↓
-                                                 ┌───────────────────────────────┐
-                                                 │ colle (pyperclip + Ctrl+V) ou │
-                                                 │ `opencode run "<texte>"`      │
-                                                 └───────────────────────────────┘
+┌──────────┐   ┌────────────────┐   ┌──────────────────┐   ┌────────────────┐
+│ hotkey / │ → │ 16 kHz capture │ → │ VAD (WebRTC)     │ → │ faster-whisper │
+│ widget   │   │ sounddevice    │   │ speech / silence │   │ int8 on CPU    │
+└──────────┘   └────────────────┘   └──────────────────┘   └────────┬───────┘
+                                                                    │
+                                                                    ↓
+                                                     ┌────────────────────────────┐
+                                                     │ paste (pyperclip + Ctrl+V) │
+                                                     │ or opencode run "<text>"   │
+                                                     └────────────────────────────┘
 ```
 
 | Module | Rôle |
@@ -240,10 +304,12 @@ python -m venv .venv
 powershell -ExecutionPolicy Bypass -File build.ps1   # génère le .exe
 ```
 
+`tests/test_readme.py` garde la documentation synchronisée : chaque traduction renvoie à toutes les autres, conserve les mêmes titres, le même en-tête (logo et badges) et les mêmes commandes que le README anglais.
+
 ## Traductions
 
 - **Interface** : ajoutez `src/justsayit/locales/<code>.py` avec les mêmes clés que `en.py`, enregistrez-le dans `locales/__init__.py` et `i18n.py`. `pytest` vérifie que chaque catalogue a les mêmes clés et variables que l'anglais.
-- **Documentation** : copiez `README.md` en `README.<code>.md`, traduisez-le et ajoutez la langue à la liste en haut de tous les README.
+- **READMEs** : le `README.md` anglais est la source ; les traductions sont `README.pt-BR.md`, `README.es.md`, `README.fr.md`, `README.de.md`, `README.zh-CN.md`, `README.ja.md` et `README.ko.md`. Copiez `README.md`, traduisez-le, ajoutez la langue à la liste en haut de tous les READMEs et lancez `pytest` (`tests/test_readme.py` vérifie la structure, les liens et les commandes).
 - **Installateur (`install.ps1`)** : en anglais uniquement, comme la plupart des installateurs open source pour Windows.
 
 ## Dépannage

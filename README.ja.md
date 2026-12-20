@@ -1,0 +1,347 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/docs/assets/logo-dark.svg">
+    <img alt="JustSayIt: local voice dictation. Speak, pause, paste." src="https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/docs/assets/logo-light.svg" width="760">
+  </picture>
+</p>
+
+<!-- languages:start -->
+<p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.pt-BR.md">Português</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.de.md">Deutsch</a> |
+  <a href="README.zh-CN.md">简体中文</a> |
+  <b>日本語</b> |
+  <a href="README.ko.md">한국어</a>
+</p>
+<!-- languages:end -->
+
+<p align="center">
+  <a href="https://github.com/pedroFurlaniQA/JustSayIt/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/pedroFurlaniQA/JustSayIt?style=flat&logo=github&label=stars"></a>
+  <a href="https://pypi.org/project/justsayit/"><img alt="PyPI" src="https://img.shields.io/pypi/v/justsayit?logo=pypi&logoColor=white&label=pypi"></a>
+  <a href="https://pepy.tech/projects/justsayit"><img alt="Downloads" src="https://img.shields.io/pepy/dt/justsayit?label=downloads"></a>
+  <a href="https://github.com/pedroFurlaniQA/JustSayIt/actions/workflows/ci.yml"><img alt="Test suite" src="https://img.shields.io/github/actions/workflow/status/pedroFurlaniQA/JustSayIt/ci.yml?branch=main&logo=githubactions&logoColor=white&label=test%20suite"></a>
+  <a href="https://pypi.org/project/justsayit/"><img alt="Python versions" src="https://img.shields.io/pypi/pyversions/justsayit?logo=python&logoColor=white"></a>
+  <a href="https://github.com/pedroFurlaniQA/JustSayIt/releases"><img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/pedroFurlaniQA/JustSayIt?label=license"></a>
+  <a href="https://github.com/astral-sh/ruff"><img alt="Ruff" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json"></a>
+</p>
+
+<p align="center">
+  <a href="#できること">できること</a> ·
+  <a href="#対象ユーザー">対象ユーザー</a> ·
+  <a href="#クイックスタート">クイックスタート</a> ·
+  <a href="#インストール">インストール</a> ·
+  <a href="#セットアップと言語">言語</a> ·
+  <a href="#使い方">使い方</a> ·
+  <a href="#設定">設定</a> ·
+  <a href="#仕組み">仕組み</a> ·
+  <a href="#トラブルシューティング">トラブルシューティング</a> ·
+  <a href="#ロードマップ">ロードマップ</a>
+</p>
+
+> このページは[英語版 README](README.md) の翻訳です。内容に違いがある場合は英語版が優先されます。
+
+---
+
+> **just say it** /dʒʌst seɪ ɪt/ *（英語：「そのまま言えばいい」）*：キーボードから手を離して——ホットキーを押し、言いたいことを話し、少し間を置けば、テキストがプロンプトに入っています。
+
+**[OpenCode](https://opencode.ai)、ターミナル、エディター、ブラウザーの入力欄に、音声を PC の外に出さずに音声入力したいですか？**
+
+`JustSayIt` は Windows 向けのローカル音声入力ツールです。話している間だけ録音し、間を置くと自動で止まり、Whisper が自分の PC 上で文字起こしをして、フォーカスされている入力欄にテキストを貼り付けます——確認してそのまま送信できます。次の 3 つの問いに答えます：
+
+| 問い | 答え |
+|---|---|
+| **できること** | マイクから音声を取り込み、話し終わりを検出し（VAD）、Whisper でローカルに文字起こしして `Ctrl+V` でテキストを貼り付けます（`opencode run` で送信することも可能）。音声は PC の外に出ません。 |
+| **何のためか** | OpenCode、ターミナル、エディター、ブラウザー、その他テキスト欄のあるアプリに、プロンプトやコミットメッセージ、issue、チャットの返信、メモを音声で入力するため。 |
+| **使い方** | `install.ps1`、Releases の `.exe`、または `pipx install justsayit` でインストールし、`JustSayIt setup` を一度実行します。あとは `Ctrl+Alt+D` を押して話し、間を置いて Enter を押すだけ。オプションで `JustSayIt widget` を使うと、クリックで音声入力できるフローティングボタンが追加されます。 |
+
+## できること
+
+ホットキーを押す（またはフローティングウィジェットをクリックする）と録音が始まり、話すとテキストがプロンプトに入ります。**音声アクティビティ検出（VAD）** が間を置いたところで録音を止め、**Whisper** がローカルで文字起こしし（音声は PC の外に出ません）、テキストは `Ctrl+V` でフォーカス中の入力欄に貼り付けられます——確認して送信するだけです。
+
+`Ctrl+Alt+D` → 話す → 間を置く → テキストがプロンプトに入る——またはフローティングの 🎙 ウィジェットをクリックすると、録音して、クリック前にアクティブだったウィンドウに `Ctrl+V` で貼り付けます。
+
+- 🔒 **完全ローカル** —— 音声は PC の外に出ません。ダウンロードするのはモデルを一度だけです。
+- ⚡ **停止ボタン不要** —— 無音になると VAD が録音を終了します。
+- 🎙 **オプションのフローティングウィジェット** —— クリックで録音。終わると前のウィンドウにフォーカスを戻して `Ctrl+V` で貼り付けます。
+- 🌍 **翻訳されたインターフェース** —— 標準は英語、ほかに Português (Brasil)、Español、Français、Deutsch。setup が言語に合った Whisper モデルを選びます。
+- 🧠 **プロジェクトの語彙** —— `initial_prompt` で `OpenCode`、`commit`、`deploy` などの名前を覚えさせられます。
+- ⌨️ **オプションの OpenCode CLI モード** —— 文字起こしを `opencode run "<text>"` で送信します。
+
+## 対象ユーザー
+
+- **OpenCode や AI コーディングエージェントを使う人** —— OpenCode には音声入力がありません。音声添付はモデルに届かず、マイクボタンもありません。JustSayIt は OS レベルで解決するので、OpenCode、ターミナル、エディター、ブラウザーで使えます。
+- **ターミナルで一日中作業する開発者** —— マウスに持ち替えずに、コミットメッセージ、PR の説明、issue、プロンプトを音声で入力できます。
+- **一日中タイピングする人** —— サポート担当、ライター、メモを取る人など、テキスト欄のあるアプリなら何でも使え、送信前に確認できます。
+- **タイピングより話す方が好きな人** —— キー入力が減り、手首の負担も軽くなります。
+- **プライバシーを気にする人** —— アカウントも API キーもクラウドも不要。モデルは PC 上で動き、音声はアップロードされません。
+
+## クイックスタート
+
+```powershell
+git clone https://github.com/pedroFurlaniQA/JustSayIt.git
+cd JustSayIt
+powershell -ExecutionPolicy Bypass -File install.ps1   # インストールし、JustSayIt setup を実行し、PATH にコマンドを追加して自動起動を有効にします
+```
+
+1. setup の 3 つの質問に答えます：**インターフェースの言語**、**音声入力の言語**、**モデルの品質**。
+2. OpenCode（またはテキスト欄のある任意のアプリ）を開き、テキストを入れたい場所をクリックします。
+3. `Ctrl+Alt+D` を押して話し、約 1 秒間を置きます——テキストを確認して Enter を押します。
+
+> 単一ファイルの方がよければ、[Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases) から `JustSayIt-windows-x64.zip` をダウンロードして展開し、`.\JustSayIt.exe setup`、続けて `.\JustSayIt.exe run` を実行します。pip 派なら `pipx install justsayit`。
+
+## 動作環境
+
+- Windows 10/11
+- Python 3.10+（必要ならインストーラーが `winget` で導入します）
+- 選ぶ Whisper モデルに応じて約 75 MB 〜 1.5 GB の空き容量
+
+> Linux と macOS：コア部分（VAD と Whisper）は移植可能ですが、グローバルホットキー、ビープ音、インストーラーは Windows 向けです。コントリビュートは歓迎します。
+
+## インストール
+
+### 方法 1 —— インストーラー（推奨）
+
+```powershell
+git clone https://github.com/pedroFurlaniQA/JustSayIt.git
+cd JustSayIt
+powershell -ExecutionPolicy Bypass -File install.ps1
+```
+
+スクリプトは `%LOCALAPPDATA%\justsayit` に独立した環境を作り、パッケージをインストールし、**`JustSayIt setup`**（インターフェースの言語、音声入力の言語、Whisper モデル）を実行し、`JustSayIt` コマンドを PATH に追加して、Windows の自動起動を有効にします（既定のホットキー：`Ctrl+Alt+D`）。
+
+GitHub から直接実行することもできます：
+
+```powershell
+irm https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/install.ps1 | iex
+```
+
+インストーラーのオプション：`-Hotkey "ctrl+shift+d"`、`-UiLanguage pt_BR`、`-Language pt`、`-Quality fast|balanced|accurate`、`-Model small`、`-Widget`、`-NoDownload`、`-NoSetup`、`-NoAutostart`、`-NoPath`。
+
+### 方法 2 —— 実行ファイル
+
+[Releases](https://github.com/pedroFurlaniQA/JustSayIt/releases) から `JustSayIt-windows-x64.zip` をダウンロードして展開し、次を実行します：
+
+```powershell
+.\JustSayIt.exe setup    # 言語を選び、適切なモデルをダウンロードします
+.\JustSayIt.exe run
+```
+
+### 方法 3 —— pipx / pip
+
+```powershell
+pipx install justsayit
+JustSayIt setup
+JustSayIt run
+```
+
+## セットアップと言語
+
+`JustSayIt setup` は短い CLI ウィザードです（`install.ps1` からも実行されます）：
+
+1. **インターフェースの言語** —— English、Português (Brasil)、Español、Français、Deutsch。
+2. **音声入力の言語** —— 実際に話す言語。
+3. **モデルの品質** —— 高速（`tiny`）、バランス（`small`）、高精度（`medium`）。
+
+音声入力の言語によってダウンロードする Whisper モデルが決まります。Whisper には多言語モデルのほかに、より速く正確な **英語専用** モデル（`.en`）があるためです：
+
+| 音声入力の言語 | 高速 | バランス | 高精度 |
+| --- | --- | --- | --- |
+| 英語（`en`） | `tiny.en` | `small.en` | `medium.en` |
+| その他 / 自動 | `tiny` | `small` | `medium` |
+
+Whisper は多言語モデルで対応している音声入力言語（`en`、`pt`、`es`、`fr`、`de`、`it`、`ja`、`zh`、`ru`）をすべて文字起こしできます。選んだ設定は `config.json`（`ui_language`、`language`、`model`）に保存され、モデルは一度だけダウンロードされます。
+
+言語を変えたときはもう一度実行するか、スクリプト用にフラグを渡します：
+
+```powershell
+JustSayIt setup                                   # 対話式
+JustSayIt setup --ui-language pt_BR --language pt --quality accurate
+JustSayIt setup --language en --quality fast      # tiny.en
+JustSayIt setup --yes                             # 現在の既定値をそのまま使う
+JustSayIt setup --language pt --no-download       # 設定だけ保存する
+```
+
+設定を変えずに 1 回だけ表示言語を変えるには、`JustSayIt --ui-language pt_BR doctor` を使うか、`JUSTSAYIT_UI_LANGUAGE=pt_BR` を設定します。
+
+## 使い方
+
+```powershell
+JustSayIt run          # バックグラウンドでホットキー（Ctrl+Alt+D）を待ち受けます
+JustSayIt widget       # フローティングウィジェットを開きます（クリックで録音・貼り付け）
+JustSayIt once         # 1 回分だけ録音・文字起こし・貼り付けして終了します
+JustSayIt setup        # インターフェース/音声入力の言語と Whisper モデルを選びます
+JustSayIt devices      # マイクの一覧（設定の "device" に指定するため）
+JustSayIt doctor       # 依存関係、マイク、モデル、ウィジェット、ホットキーを確認します
+JustSayIt config --open
+```
+
+録音中：
+
+| 操作 | 動作 |
+| --- | --- |
+| 話して約 1 秒間を置く | 自動で停止して文字起こしします |
+| ホットキーをもう一度押す（またはウィジェットをクリック） | すぐに録音を止めます |
+| 6 秒間無音のままにする | 何も貼り付けずにキャンセルします |
+| 高音 / 低音 / 低音 2 回 | 開始 / 文字起こし中 / 音声を検出せず |
+
+### フローティングウィジェット（オプション）
+
+ウィジェットは常に表示される小さなボタンで、Tkinter で描画されます（外部画像や追加の依存関係は不要）：
+
+| 状態 | 色 | 表示 |
+| --- | --- | --- |
+| 待機中 | 青 | — |
+| 録音中 | 赤 | `recording...` |
+| 文字起こし中 | 琥珀色 | `transcribing...` |
+| 音声なし | グレー | `nothing detected` |
+
+表示とメニューは選んだインターフェースの言語（英語、ポルトガル語、スペイン語、フランス語、ドイツ語）に従います。
+
+- **クリック** で録音開始。もう一度クリックする（または間を置く）と終了します。文字起こしはクリック前にアクティブだったウィンドウに `Ctrl+V` で貼り付けられます。
+- **ドラッグ** で移動でき、位置は `%LOCALAPPDATA%\justsayit\widget.json` に保存されます。
+- **右クリック**：録音/停止、`config.json` を開く、終了。
+
+ウィジェットをクリックするとターミナルからフォーカスが奪われるため、JustSayIt は自分以外の最後のフォアグラウンドウィンドウを覚えておき、`SetForegroundWindow` でフォーカスを戻してから `Ctrl+V` を送ります。
+
+`JustSayIt run` と一緒に開く（自動起動も含む）：
+
+```powershell
+JustSayIt config --set widget=true
+# または 1 回だけ：
+JustSayIt run --widget
+```
+
+> ウィジェットは Windows 版 Python に同梱の Tkinter を使います。Tk のない最小構成ではグローバルホットキーだけを使ってください（`JustSayIt doctor` が警告します）。
+
+### OpenCode と使う
+
+1. `JustSayIt run`（または Windows の自動起動）を実行し、必要なら `JustSayIt widget` も起動します。
+2. OpenCode を開いてプロンプトをクリックします。
+3. `Ctrl+Alt+D`（またはウィジェットをクリック）を押して話し、テキストが出るのを待ちます。
+4. 確認して Enter を押します。
+
+OpenCode は `prompt.paste` を `Ctrl+V` に割り当てているので、文字起こしは通常の貼り付けとして入ります。ターミナルが受け付けない場合は `"paste_mode": "shift+insert"` か `"type"` を設定してください。
+
+### CLI から直接送る
+
+```json
+{
+  "run_command": "opencode run",
+  "run_cwd": "C:\\path\\to\\your\\project"
+}
+```
+
+音声入力のたびに、そのフォルダーで `opencode run "<text>"` が実行されます。
+
+## 設定
+
+ファイル：`%APPDATA%\justsayit\config.json`（初回実行時に作成）。
+
+| キー | 既定値 | 説明 |
+| --- | --- | --- |
+| `ui_language` | `en` | インターフェースの言語：`en`、`pt_BR`、`es`、`fr`、`de`、`auto`（システム） |
+| `hotkey` | `ctrl+alt+d` | グローバルホットキー（`keyboard` ライブラリの書式） |
+| `suppress_hotkey` | `true` | フォーカス中のアプリにホットキーを渡さない |
+| `widget` | `false` | `JustSayIt run` と一緒にフローティングウィジェットを開く |
+| `model` | `small.en` | `tiny`、`base`、`small`、`medium`、`large-v3`（英語専用は `.en` を付ける） |
+| `language` | `en` | 音声入力の言語（`auto` で自動検出。`JustSayIt setup` を参照） |
+| `device` | `null` | マイク（番号または名前） |
+| `vad` | `webrtc` | `webrtc` または `energy`（フォールバック） |
+| `vad_aggressiveness` | `2` | 0〜3。騒がしい場所では上げる |
+| `silence_ms` | `1000` | 発話の終わりとみなす無音の長さ |
+| `start_timeout_s` | `6` | 話し始めるまでの待ち時間 |
+| `max_record_s` | `120` | 1 回の録音の最大長 |
+| `initial_prompt` | 技術用語 | Whisper を助ける語彙 |
+| `paste_mode` | `ctrl+v` | `ctrl+v`、`shift+insert`、`type` |
+| `beep` | `true` | 通知音 |
+| `run_command` / `run_cwd` | `null` | 貼り付けの代わりに CLI で送信 |
+| `compute_type` | `int8` | `int8`（CPU）、`float16`/`int8_float16`（GPU） |
+
+コマンドラインから設定する：
+
+```powershell
+JustSayIt config --set model=medium --set hotkey="ctrl+shift+d"
+```
+
+## 仕組み
+
+```
+┌──────────┐   ┌────────────────┐   ┌──────────────────┐   ┌────────────────┐
+│ hotkey / │ → │ 16 kHz capture │ → │ VAD (WebRTC)     │ → │ faster-whisper │
+│ widget   │   │ sounddevice    │   │ speech / silence │   │ int8 on CPU    │
+└──────────┘   └────────────────┘   └──────────────────┘   └────────┬───────┘
+                                                                    │
+                                                                    ↓
+                                                     ┌────────────────────────────┐
+                                                     │ paste (pyperclip + Ctrl+V) │
+                                                     │ or opencode run "<text>"   │
+                                                     └────────────────────────────┘
+```
+
+| モジュール | 役割 |
+| --- | --- |
+| `src/justsayit/audio.py` | 音声取り込み、WebRTC VAD（エネルギー方式のフォールバック付き）、無音の切り詰め |
+| `src/justsayit/asr.py` | モデルの読み込みと文字起こし |
+| `src/justsayit/app.py` | 音声入力の状態（待機/録音/文字起こし）と切り替え |
+| `src/justsayit/setup.py` | 言語 → Whisper モデルの規則と `setup` ウィザード |
+| `src/justsayit/i18n.py` + `locales/` | 翻訳可能なインターフェースメッセージ（英語フォールバック） |
+| `src/justsayit/output.py` | 貼り付け、タイプ入力、通知音、CLI 送信 |
+| `src/justsayit/focus.py` | 最後の外部ウィンドウを記憶し、`Ctrl+V` の前にフォーカスを戻す |
+| `src/justsayit/widget.py` | Tkinter のフローティングウィジェット（クリック、ドラッグ、メニュー、色の状態） |
+| `src/justsayit/cli.py` | `run`、`widget`、`once`、`file`、`devices`、`config`、`autostart`、`doctor`、`setup` |
+
+## 開発
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check src tests
+powershell -ExecutionPolicy Bypass -File build.ps1   # .exe をビルドします
+```
+
+`tests/test_readme.py` がドキュメントの整合性を保ちます：すべての翻訳が他の翻訳すべてにリンクし、英語版 README と同じ見出し構成、同じヘッダー（ロゴとバッジ）、同じコマンドを持つことを確認します。
+
+## 翻訳
+
+- **インターフェース**：`en.py` と同じキーで `src/justsayit/locales/<code>.py` を作成し、`locales/__init__.py` と `i18n.py` に登録します。`pytest` が全カタログのキーとプレースホルダーが英語と同じか確認します。
+- **README**：英語の `README.md` が原本です。翻訳は `README.pt-BR.md`、`README.es.md`、`README.fr.md`、`README.de.md`、`README.zh-CN.md`、`README.ja.md`、`README.ko.md` にあります。`README.md` をコピーして翻訳し、全 README の上部の言語バーに言語を追加して `pytest` を実行します（`tests/test_readme.py` が構成、リンク、コマンドを確認します）。
+- **インストーラー（`install.ps1`）**：ほとんどのオープンソース Windows インストーラーと同じく英語のみです。
+
+## トラブルシューティング
+
+| 症状 | 考えられる原因 / 対処 |
+| --- | --- |
+| OpenCode に貼り付かない | カーソルがプロンプトの外にある、またはターミナルが `Ctrl+V` に対応していない：`shift+insert`/`type` を使ってください。OpenCode を管理者として実行している場合は JustSayIt も管理者で実行します。 |
+| ウィジェットが違う場所に貼り付ける | フォーカスはクリック前に最後にアクティブだったウィンドウに戻ります。閉じていたり最小化されていた場合は現在のウィンドウに入ります。 |
+| ウィジェットが開かない | Python に Tkinter がない（`JustSayIt doctor` が警告）；グローバルホットキーを使うか、Tcl/Tk 付きの Python を入れ直してください。 |
+| 何も聞こえない | `JustSayIt devices` で確認して `device` を設定；`vad_aggressiveness: 1` も試してください。 |
+| 話の途中で切れる | `silence_ms` を増やします（例：1500）。 |
+| 言葉を間違える | `model: medium` を使い、用語を `initial_prompt` に追加します。 |
+| 英語以外の音声入力でおかしな結果になる | 英語専用モデルの可能性があります：`JustSayIt setup` を実行してください（`JustSayIt doctor` で警告を確認できます）。 |
+| ホットキーが効かない | 別のアプリが `Ctrl+Alt+D` を使っています。`JustSayIt config --set hotkey=ctrl+shift+d` で `ctrl+shift+d` か `f9` に変えてください。 |
+| 初回実行が遅い | Whisper モデルの一度きりのダウンロードです。 |
+
+ログ：`%LOCALAPPDATA%\justsayit\justsayit.log`。
+
+## ロードマップ
+
+- [x] 色の状態と `Ctrl+V` 前のフォーカス復元を備えたクリック可能なフローティングウィジェット
+- [x] インターフェースの翻訳（English、Português、Español、Français、Deutsch）と言語に応じた Whisper モデルの選択
+- [ ] JSON を編集せずに使える設定ウィンドウ（マイク、ホットキー、モデル）
+- [ ] プッシュトゥトーク（ホットキーを押している間だけ録音）
+- [ ] 状態表示付きのトレイアイコン（聞き取り中 / 文字起こし中）
+- [ ] Linux/macOS 向けパッケージ
+- [ ] オプションの後処理（句読点、音声コマンド）
+
+## コントリビュート
+
+[CONTRIBUTING.md](CONTRIBUTING.md)（英語）をお読みください。アイデア、バグ報告、PR を歓迎します——issue を立ててください。
+
+## ライセンス
+
+[MIT](LICENSE) © Pedro Furlani

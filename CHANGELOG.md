@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- READMEs now follow the `modeloath` documentation pattern: SVG logo with light/dark variants (`docs/assets/logo-*.svg`), language switcher, badges, localised navigation, and an explicit "What it does / Who it is for / How to use it" introduction.
+- Three new README translations: 简体中文 (`README.zh-CN.md`), 日本語 (`README.ja.md`) and 한국어 (`README.ko.md`) — eight README languages in total (the interface keeps five locales).
+- `tests/test_readme.py` checks that every README links every other one, keeps the same headings, header (logo and badges) and commands as the English source, states that English is authoritative, and that all local links and logos exist.
+
 ## [0.4.0] - 2026-12-20
 
 ### Changed

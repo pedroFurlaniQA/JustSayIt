@@ -34,7 +34,9 @@ To test the pipeline without running the microphone, use `JustSayIt file <audio.
 Thank you for helping translate JustSayIt! Two kinds of files are involved:
 
 1. **Interface** — copy `src/justsayit/locales/en.py` to `src/justsayit/locales/<code>.py`, translate the values (keep the keys and `{placeholders}` intact), register it in `src/justsayit/locales/__init__.py` (`CATALOGS` and `NATIVE_NAMES`) and add its aliases to `src/justsayit/i18n.py`.
-2. **Documentation** — copy `README.md` to `README.<code>.md`, translate it, add the language to the switcher at the top of every README and mention it in `i18n.py` (`detect_system_language`) if the OS language should be auto-detected.
+2. **Documentation** — the English `README.md` is the source; translations live in `README.pt-BR.md`, `README.es.md`, `README.fr.md`, `README.de.md`, `README.zh-CN.md`, `README.ja.md` and `README.ko.md`. Copy `README.md`, translate it, keep the language switcher, header (logo and badges), headings and commands identical to English, and add the language to the switcher at the top of every README. `tests/test_readme.py` checks all of that. If the OS language should be auto-detected for the interface, mention it in `i18n.py` (`detect_system_language`).
+
+`tests/test_readme.py` keeps the READMEs in sync: every translation links every other one, keeps the same heading structure, the same header (logo and badges) and verbatim commands, and states that the English README is authoritative. Relative links and images must exist in the repository.
 
 You do not need to translate `install.ps1` or code comments. Machine-assisted translations are welcome as a first draft, but please review them for natural wording.
 

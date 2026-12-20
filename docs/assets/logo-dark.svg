@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 190" width="840" height="190" role="img" aria-labelledby="title">
+  <title id="title">JustSayIt: local voice dictation. Speak, pause, paste.</title>
+  <defs>
+    <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="accent" gradientUnits="userSpaceOnUse" x1="360" y1="0" x2="560" y2="0">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <g fill="none">
+    <rect x="24" y="25" width="140" height="140" rx="34" fill="url(#badge)"/>
+    <rect x="80" y="56" width="28" height="52" rx="14" fill="#ffffff"/>
+    <path d="M66 88v6a28 28 0 0 0 56 0v-6" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+    <path d="M94 124v18" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+    <path d="M74 142h40" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <text x="196" y="104" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="72" font-weight="800" letter-spacing="-2" fill="#f8fafc">Just<tspan fill="url(#accent)">SayIt</tspan></text>
+  <text x="200" y="146" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="23" letter-spacing="0.2" fill="#94a3b8">Speak. Pause. Paste. Local voice dictation.</text>
+</svg>
