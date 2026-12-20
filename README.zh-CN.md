@@ -30,6 +30,7 @@
 </p>
 
 <p align="center">
+  <a href="#最新动态">最新动态</a> ·
   <a href="#它做什么">它做什么</a> ·
   <a href="#适合谁用">适合谁用</a> ·
   <a href="#快速开始">快速开始</a> ·
@@ -56,7 +57,15 @@
 |---|---|
 | **它做什么** | 通过麦克风收音，检测说话结束（VAD），用 Whisper 在本地转写，再用 `Ctrl+V` 把文字粘贴到当前输入框（或通过 `opencode run` 发送）。音频不会离开你的电脑。 |
 | **它用来做什么** | 向 OpenCode、终端、编辑器、浏览器以及任何带文本框的应用口述提示词、提交说明、issue、聊天回复和笔记。 |
-| **怎么使用** | 用 `install.ps1`、Releases 里的 `.exe` 或 `pipx install justsayit` 安装；运行一次 `JustSayIt setup`；然后按 `Ctrl+Alt+D`，说话，停顿，按回车。可选：`JustSayIt widget` 会添加一个悬浮的点击听写按钮。 |
+| **怎么使用** | 用 `install.ps1`、Releases 里的 `.exe` 或 `pipx install justsayit` 安装；运行一次 `justsayit setup`；然后按 `Ctrl+Alt+D`，说话，停顿，按回车。可选：`justsayit widget` 会添加一个悬浮的点击听写按钮。 |
+
+## 最新动态
+
+- **0.4.4** —— 用小写输入命令：`justsayit setup`、`justsayit run`、`justsayit widget`。大写的 `JustSayIt` 仍然可用。
+- **0.4.3** —— `justsayit setup` 现在会询问**开始录音的热键**，并列出选项（默认 `Ctrl+Alt+D`，另有 `Ctrl+Alt+Space`、`Ctrl+Alt+J`、`Ctrl+Alt+K`、`Ctrl+Alt+U`、`Ctrl+Alt+X`），完成后还会显示所选热键。也可以直接传入 `--hotkey "ctrl+alt+space"`。
+- **0.4.2** —— 在你选择界面语言之前，setup 始终以英文开始。
+
+完整更新记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 它做什么
 
@@ -84,7 +93,7 @@
 ```powershell
 git clone https://github.com/pedroFurlaniQA/JustSayIt.git
 cd JustSayIt
-powershell -ExecutionPolicy Bypass -File install.ps1   # 安装、运行 JustSayIt setup、把命令加入 PATH 并启用开机自启
+powershell -ExecutionPolicy Bypass -File install.ps1   # 安装、运行 justsayit setup、把命令加入 PATH 并启用开机自启
 ```
 
 1. 回答 setup 的四个问题：**界面语言**、**听写语言**、**热键**和**模型质量**。
@@ -111,7 +120,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-脚本会在 `%LOCALAPPDATA%\justsayit` 创建独立环境，安装软件包，运行 **`JustSayIt setup`**（界面语言、听写语言、热键和 Whisper 模型），把 `JustSayIt` 命令加入 PATH，并启用随 Windows 开机自启（默认热键：`Ctrl+Alt+D`）。
+脚本会在 `%LOCALAPPDATA%\justsayit` 创建独立环境，安装软件包，运行 **`justsayit setup`**（界面语言、听写语言、热键和 Whisper 模型），把 `justsayit` 命令加入 PATH，并启用随 Windows 开机自启（默认热键：`Ctrl+Alt+D`）。
 
 也可以直接从 GitHub 运行：
 
@@ -134,13 +143,13 @@ irm https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/install.ps1 
 
 ```powershell
 pipx install justsayit
-JustSayIt setup
-JustSayIt run
+justsayit setup
+justsayit run
 ```
 
 ## 初始设置与语言
 
-`JustSayIt setup` 是一个简短的命令行向导（`install.ps1` 也会调用它）：
+`justsayit setup` 是一个简短的命令行向导（`install.ps1` 也会调用它）：
 
 1. **界面语言** —— English、Português (Brasil)、Español、Français 或 Deutsch。
 2. **听写语言** —— 你实际会说的语言。
@@ -159,26 +168,26 @@ Whisper 可以用多语言模型转写所有支持的听写语言（`en`、`pt`�
 切换语言时重新运行即可，也可以在脚本中传入参数：
 
 ```powershell
-JustSayIt setup                                   # 交互式
-JustSayIt setup --ui-language pt_BR --language pt --quality accurate
-JustSayIt setup --language pt --hotkey "ctrl+alt+space"
-JustSayIt setup --language en --quality fast      # tiny.en
-JustSayIt setup --yes                             # 接受当前默认值
-JustSayIt setup --language pt --no-download       # 只保存设置
+justsayit setup                                   # 交互式
+justsayit setup --ui-language pt_BR --language pt --quality accurate
+justsayit setup --language pt --hotkey "ctrl+alt+space"
+justsayit setup --language en --quality fast      # tiny.en
+justsayit setup --yes                             # 接受当前默认值
+justsayit setup --language pt --no-download       # 只保存设置
 ```
 
-如果只想为单次运行切换界面语言而不改配置，可以用 `JustSayIt --ui-language pt_BR doctor` 或设置 `JUSTSAYIT_UI_LANGUAGE=pt_BR`。
+如果只想为单次运行切换界面语言而不改配置，可以用 `justsayit --ui-language pt_BR doctor` 或设置 `JUSTSAYIT_UI_LANGUAGE=pt_BR`。
 
 ## 使用方法
 
 ```powershell
-JustSayIt run          # 后台运行，等待热键（Ctrl+Alt+D）
-JustSayIt widget       # 打开悬浮小组件（点击录音并粘贴）
-JustSayIt once         # 录一句话、转写、粘贴后退出
-JustSayIt setup        # 选择界面/听写语言、热键和 Whisper 模型
-JustSayIt devices      # 列出麦克风（用于在配置中设置 "device"）
-JustSayIt doctor       # 检查依赖、麦克风、模型、小组件和热键
-JustSayIt config --open
+justsayit run          # 后台运行，等待热键（Ctrl+Alt+D）
+justsayit widget       # 打开悬浮小组件（点击录音并粘贴）
+justsayit once         # 录一句话、转写、粘贴后退出
+justsayit setup        # 选择界面/听写语言、热键和 Whisper 模型
+justsayit devices      # 列出麦克风（用于在配置中设置 "device"）
+justsayit doctor       # 检查依赖、麦克风、模型、小组件和热键
+justsayit config --open
 ```
 
 录音时：
@@ -209,19 +218,19 @@ JustSayIt config --open
 
 点击小组件会抢走终端的焦点，所以 JustSayIt 会记住最后一个不属于自己的前台窗口，调用 `SetForegroundWindow` 把焦点还回去，然后才发送 `Ctrl+V`。
 
-让 `JustSayIt run` 同时打开它（包括开机自启）：
+让 `justsayit run` 同时打开它（包括开机自启）：
 
 ```powershell
-JustSayIt config --set widget=true
+justsayit config --set widget=true
 # 或者只运行一次：
-JustSayIt run --widget
+justsayit run --widget
 ```
 
-> 小组件使用 Windows 版 Python 自带的 Tkinter。在缺少 Tk 的极简安装中，只使用全局热键即可（`JustSayIt doctor` 会给出警告）。
+> 小组件使用 Windows 版 Python 自带的 Tkinter。在缺少 Tk 的极简安装中，只使用全局热键即可（`justsayit doctor` 会给出警告）。
 
 ### 配合 OpenCode 使用
 
-1. 运行 `JustSayIt run`（或使用 Windows 开机自启），需要的话再运行 `JustSayIt widget`。
+1. 运行 `justsayit run`（或使用 Windows 开机自启），需要的话再运行 `justsayit widget`。
 2. 打开 OpenCode，点击输入框。
 3. 按 `Ctrl+Alt+D`（或点击小组件），说话，等待文字出现。
 4. 检查后按回车。
@@ -248,9 +257,9 @@ OpenCode 把 `prompt.paste` 绑定到 `Ctrl+V`，所以转写内容会像普通�
 | `ui_language` | `en` | 界面语言：`en`、`pt_BR`、`es`、`fr`、`de` 或 `auto`（跟随系统） |
 | `hotkey` | `ctrl+alt+d` | 全局热键（`keyboard` 库的语法） |
 | `suppress_hotkey` | `true` | 不让热键传到当前应用 |
-| `widget` | `false` | 随 `JustSayIt run` 打开悬浮小组件 |
+| `widget` | `false` | 随 `justsayit run` 打开悬浮小组件 |
 | `model` | `small.en` | `tiny`、`base`、`small`、`medium`、`large-v3`（英语专用加 `.en`） |
-| `language` | `en` | 听写语言（`auto` 自动检测；见 `JustSayIt setup`） |
+| `language` | `en` | 听写语言（`auto` 自动检测；见 `justsayit setup`） |
 | `device` | `null` | 麦克风（编号或名称） |
 | `vad` | `webrtc` | `webrtc` 或 `energy`（备用） |
 | `vad_aggressiveness` | `2` | 0–3；环境嘈杂时调高 |
@@ -266,7 +275,7 @@ OpenCode 把 `prompt.paste` 绑定到 `Ctrl+V`，所以转写内容会像普通�
 通过命令行设置：
 
 ```powershell
-JustSayIt config --set model=medium --set hotkey="ctrl+shift+d"
+justsayit config --set model=medium --set hotkey="ctrl+shift+d"
 ```
 
 ## 工作原理
@@ -320,12 +329,12 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # 构建 .exe
 | --- | --- |
 | 无法粘贴到 OpenCode | 光标不在输入框内，或终端不支持 `Ctrl+V`：改用 `shift+insert`/`type`。如果 OpenCode 以管理员身份运行，JustSayIt 也必须以管理员身份运行。 |
 | 小组件粘贴到错误位置 | 焦点会回到点击前最后活动的窗口；如果它已关闭或最小化，文字会落到当前窗口。 |
-| 小组件打不开 | Python 缺少 Tkinter（`JustSayIt doctor` 会警告）；使用全局热键，或重新安装带 Tcl/Tk 的 Python。 |
-| 听不到声音 | 运行 `JustSayIt devices` 并设置 `device`；试试 `vad_aggressiveness: 1`。 |
+| 小组件打不开 | Python 缺少 Tkinter（`justsayit doctor` 会警告）；使用全局热键，或重新安装带 Tcl/Tk 的 Python。 |
+| 听不到声音 | 运行 `justsayit devices` 并设置 `device`；试试 `vad_aggressiveness: 1`。 |
 | 说话被截断 | 增大 `silence_ms`（例如 1500）。 |
 | 识别错词 | 使用 `model: medium`，并把专业词汇加入 `initial_prompt`。 |
-| 非英语听写结果奇怪 | 可能是仅英语模型：运行 `JustSayIt setup`（或运行 `JustSayIt doctor` 查看警告）。 |
-| 热键不起作用 | 其他应用占用了 `Ctrl+Alt+D`；用 `JustSayIt config --set hotkey=ctrl+shift+d` 改成 `ctrl+shift+d` 或 `f9`。 |
+| 非英语听写结果奇怪 | 可能是仅英语模型：运行 `justsayit setup`（或运行 `justsayit doctor` 查看警告）。 |
+| 热键不起作用 | 其他应用占用了 `Ctrl+Alt+D`；用 `justsayit config --set hotkey=ctrl+shift+d` 改成 `ctrl+shift+d` 或 `f9`。 |
 | 第一次运行很慢 | 这是一次性的 Whisper 模型下载。 |
 
 日志：`%LOCALAPPDATA%\justsayit\justsayit.log`。

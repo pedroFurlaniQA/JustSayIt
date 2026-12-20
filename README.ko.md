@@ -30,6 +30,7 @@
 </p>
 
 <p align="center">
+  <a href="#새로운-소식">새로운 소식</a> ·
   <a href="#하는-일">하는 일</a> ·
   <a href="#누구를-위한-도구인가">누구를 위한 도구인가</a> ·
   <a href="#빠른-시작">빠른 시작</a> ·
@@ -56,7 +57,15 @@
 | --- | --- |
 | **하는 일** | 마이크로 듣고, 말이 끝난 지점을 감지하고(VAD), Whisper로 로컬에서 받아쓴 다음 `Ctrl+V`로 텍스트를 붙여 넣습니다(`opencode run`으로 보낼 수도 있음). 오디오는 컴퓨터 밖으로 나가지 않습니다. |
 | **무엇에 쓰나** | OpenCode, 터미널, 편집기, 브라우저, 텍스트 입력란이 있는 모든 앱에 프롬프트, 커밋 메시지, 이슈, 채팅 답장, 메모를 받아쓰는 데 씁니다. |
-| **사용 방법** | `install.ps1`, Releases의 `.exe`, 또는 `pipx install justsayit`으로 설치하고, `JustSayIt setup`을 한 번 실행하세요. 그다음 `Ctrl+Alt+D`를 누르고 말한 뒤 잠깐 멈추고 Enter를 누르면 됩니다. 선택 사항: `JustSayIt widget`은 클릭해서 받아쓰는 플로팅 버튼을 추가합니다. |
+| **사용 방법** | `install.ps1`, Releases의 `.exe`, 또는 `pipx install justsayit`으로 설치하고, `justsayit setup`을 한 번 실행하세요. 그다음 `Ctrl+Alt+D`를 누르고 말한 뒤 잠깐 멈추고 Enter를 누르면 됩니다. 선택 사항: `justsayit widget`은 클릭해서 받아쓰는 플로팅 버튼을 추가합니다. |
+
+## 새로운 소식
+
+- **0.4.4** —— 명령을 소문자로 입력하세요: `justsayit setup`, `justsayit run`, `justsayit widget`. 대문자 `JustSayIt`도 계속 작동합니다.
+- **0.4.3** —— `justsayit setup`이 이제 **녹음 시작 단축키**를 목록에서 고르게 합니다(기본 `Ctrl+Alt+D`, 그 외 `Ctrl+Alt+Space`, `Ctrl+Alt+J`, `Ctrl+Alt+K`, `Ctrl+Alt+U`, `Ctrl+Alt+X`). 완료할 때 선택한 단축키도 보여 줍니다. `--hotkey "ctrl+alt+space"`로 바로 지정할 수도 있습니다.
+- **0.4.2** —— 인터페이스 언어를 고르기 전까지 setup은 항상 영어로 시작합니다.
+
+모든 릴리스는 [CHANGELOG.md](CHANGELOG.md)에서 확인하세요.
 
 ## 하는 일
 
@@ -84,7 +93,7 @@
 ```powershell
 git clone https://github.com/pedroFurlaniQA/JustSayIt.git
 cd JustSayIt
-powershell -ExecutionPolicy Bypass -File install.ps1   # 설치, JustSayIt setup 실행, PATH에 명령 추가, 자동 시작 설정
+powershell -ExecutionPolicy Bypass -File install.ps1   # 설치, justsayit setup 실행, PATH에 명령 추가, 자동 시작 설정
 ```
 
 1. setup의 네 가지 질문에 답합니다: **인터페이스 언어**, **받아쓰기 언어**, **단축키**, **모델 품질**.
@@ -111,7 +120,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-스크립트는 `%LOCALAPPDATA%\justsayit`에 독립 환경을 만들고, 패키지를 설치하고, **`JustSayIt setup`**(인터페이스 언어, 받아쓰기 언어, 단축키, Whisper 모델)을 실행하고, `JustSayIt` 명령을 PATH에 추가하고, Windows 자동 시작을 켭니다(기본 단축키: `Ctrl+Alt+D`).
+스크립트는 `%LOCALAPPDATA%\justsayit`에 독립 환경을 만들고, 패키지를 설치하고, **`justsayit setup`**(인터페이스 언어, 받아쓰기 언어, 단축키, Whisper 모델)을 실행하고, `justsayit` 명령을 PATH에 추가하고, Windows 자동 시작을 켭니다(기본 단축키: `Ctrl+Alt+D`).
 
 GitHub에서 바로 실행할 수도 있습니다:
 
@@ -134,13 +143,13 @@ irm https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/install.ps1 
 
 ```powershell
 pipx install justsayit
-JustSayIt setup
-JustSayIt run
+justsayit setup
+justsayit run
 ```
 
 ## 설정과 언어
 
-`JustSayIt setup`은 짧은 CLI 마법사입니다(`install.ps1`도 실행합니다):
+`justsayit setup`은 짧은 CLI 마법사입니다(`install.ps1`도 실행합니다):
 
 1. **인터페이스 언어** —— English, Português (Brasil), Español, Français, Deutsch.
 2. **받아쓰기 언어** —— 실제로 말할 언어.
@@ -159,26 +168,26 @@ Whisper는 다국어 모델로 지원되는 모든 받아쓰기 언어(`en`, `pt
 언어를 바꿀 때 다시 실행하거나, 스크립트용 플래그를 넘기세요:
 
 ```powershell
-JustSayIt setup                                   # 대화형
-JustSayIt setup --ui-language pt_BR --language pt --quality accurate
-JustSayIt setup --language pt --hotkey "ctrl+alt+space"
-JustSayIt setup --language en --quality fast      # tiny.en
-JustSayIt setup --yes                             # 현재 기본값 사용
-JustSayIt setup --language pt --no-download       # 설정만 저장
+justsayit setup                                   # 대화형
+justsayit setup --ui-language pt_BR --language pt --quality accurate
+justsayit setup --language pt --hotkey "ctrl+alt+space"
+justsayit setup --language en --quality fast      # tiny.en
+justsayit setup --yes                             # 현재 기본값 사용
+justsayit setup --language pt --no-download       # 설정만 저장
 ```
 
-설정을 바꾸지 않고 한 번만 인터페이스 언어를 바꾸려면 `JustSayIt --ui-language pt_BR doctor`를 쓰거나 `JUSTSAYIT_UI_LANGUAGE=pt_BR`를 설정하세요.
+설정을 바꾸지 않고 한 번만 인터페이스 언어를 바꾸려면 `justsayit --ui-language pt_BR doctor`를 쓰거나 `JUSTSAYIT_UI_LANGUAGE=pt_BR`를 설정하세요.
 
 ## 사용법
 
 ```powershell
-JustSayIt run          # 백그라운드에서 단축키(Ctrl+Alt+D) 대기
-JustSayIt widget       # 플로팅 위젯 열기 (클릭해서 녹음하고 붙여 넣기)
-JustSayIt once         # 한 번 녹음·받아쓰기·붙여넣기 후 종료
-JustSayIt setup        # 인터페이스/받아쓰기 언어, 단축키, Whisper 모델 선택
-JustSayIt devices      # 마이크 목록 (설정의 "device"에 지정)
-JustSayIt doctor       # 의존성, 마이크, 모델, 위젯, 단축키 점검
-JustSayIt config --open
+justsayit run          # 백그라운드에서 단축키(Ctrl+Alt+D) 대기
+justsayit widget       # 플로팅 위젯 열기 (클릭해서 녹음하고 붙여 넣기)
+justsayit once         # 한 번 녹음·받아쓰기·붙여넣기 후 종료
+justsayit setup        # 인터페이스/받아쓰기 언어, 단축키, Whisper 모델 선택
+justsayit devices      # 마이크 목록 (설정의 "device"에 지정)
+justsayit doctor       # 의존성, 마이크, 모델, 위젯, 단축키 점검
+justsayit config --open
 ```
 
 녹음 중:
@@ -209,19 +218,19 @@ JustSayIt config --open
 
 위젯을 클릭하면 터미널에서 포커스를 빼앗기므로, JustSayIt은 자기 것이 아닌 마지막 포그라운드 창을 기억하고 `SetForegroundWindow`로 포커스를 돌려준 뒤에야 `Ctrl+V`를 보냅니다.
 
-`JustSayIt run`과 함께 열기(자동 시작 포함):
+`justsayit run`과 함께 열기(자동 시작 포함):
 
 ```powershell
-JustSayIt config --set widget=true
+justsayit config --set widget=true
 # 또는 한 번만:
-JustSayIt run --widget
+justsayit run --widget
 ```
 
-> 위젯은 Windows용 Python에 포함된 Tkinter를 사용합니다. Tk가 없는 최소 설치에서는 전역 단축키만 사용하세요(`JustSayIt doctor`가 경고합니다).
+> 위젯은 Windows용 Python에 포함된 Tkinter를 사용합니다. Tk가 없는 최소 설치에서는 전역 단축키만 사용하세요(`justsayit doctor`가 경고합니다).
 
 ### OpenCode와 함께
 
-1. `JustSayIt run`(또는 Windows 자동 시작)과 원한다면 `JustSayIt widget`을 실행합니다.
+1. `justsayit run`(또는 Windows 자동 시작)과 원한다면 `justsayit widget`을 실행합니다.
 2. OpenCode를 열고 프롬프트를 클릭합니다.
 3. `Ctrl+Alt+D`(또는 위젯 클릭)를 누르고 말한 뒤 텍스트를 기다립니다.
 4. 확인하고 Enter를 누릅니다.
@@ -248,9 +257,9 @@ OpenCode는 `prompt.paste`를 `Ctrl+V`에 연결하므로 받아쓴 내용이 �
 | `ui_language` | `en` | 인터페이스 언어: `en`, `pt_BR`, `es`, `fr`, `de`, `auto`(시스템) |
 | `hotkey` | `ctrl+alt+d` | 전역 단축키 (`keyboard` 라이브러리 문법) |
 | `suppress_hotkey` | `true` | 단축키가 현재 앱으로 전달되지 않게 함 |
-| `widget` | `false` | `JustSayIt run`과 함께 플로팅 위젯 열기 |
+| `widget` | `false` | `justsayit run`과 함께 플로팅 위젯 열기 |
 | `model` | `small.en` | `tiny`, `base`, `small`, `medium`, `large-v3` (영어 전용은 `.en`) |
-| `language` | `en` | 받아쓰기 언어 (`auto`는 자동 감지; `JustSayIt setup` 참고) |
+| `language` | `en` | 받아쓰기 언어 (`auto`는 자동 감지; `justsayit setup` 참고) |
 | `device` | `null` | 마이크 (번호 또는 이름) |
 | `vad` | `webrtc` | `webrtc` 또는 `energy`(대체) |
 | `vad_aggressiveness` | `2` | 0–3; 시끄러운 곳에서는 올리세요 |
@@ -266,7 +275,7 @@ OpenCode는 `prompt.paste`를 `Ctrl+V`에 연결하므로 받아쓴 내용이 �
 명령줄에서 설정:
 
 ```powershell
-JustSayIt config --set model=medium --set hotkey="ctrl+shift+d"
+justsayit config --set model=medium --set hotkey="ctrl+shift+d"
 ```
 
 ## 작동 방식
@@ -320,12 +329,12 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # .exe 빌드
 | --- | --- |
 | OpenCode에 붙여 넣어지지 않음 | 커서가 프롬프트 밖에 있거나 터미널이 `Ctrl+V`를 지원하지 않음: `shift+insert`/`type`을 사용하세요. OpenCode를 관리자로 실행한다면 JustSayIt도 관리자로 실행해야 합니다. |
 | 위젯이 엉뚱한 곳에 붙여 넣음 | 포커스가 클릭 전 마지막 활성 창으로 돌아갑니다. 그 창이 닫혔거나 최소화되었다면 현재 창에 들어갑니다. |
-| 위젯이 열리지 않음 | Python에 Tkinter가 없음(`JustSayIt doctor`가 경고); 전역 단축키를 쓰거나 Tcl/Tk가 포함된 Python을 다시 설치하세요. |
-| 아무것도 못 들음 | `JustSayIt devices`로 확인하고 `device`를 설정하세요. `vad_aggressiveness: 1`도 시도해 보세요. |
+| 위젯이 열리지 않음 | Python에 Tkinter가 없음(`justsayit doctor`가 경고); 전역 단축키를 쓰거나 Tcl/Tk가 포함된 Python을 다시 설치하세요. |
+| 아무것도 못 들음 | `justsayit devices`로 확인하고 `device`를 설정하세요. `vad_aggressiveness: 1`도 시도해 보세요. |
 | 말이 중간에 잘림 | `silence_ms`를 늘리세요(예: 1500). |
 | 단어를 틀림 | `model: medium`을 쓰고 용어를 `initial_prompt`에 추가하세요. |
-| 영어 외 받아쓰기 결과가 이상함 | 영어 전용 모델일 수 있습니다: `JustSayIt setup`을 실행하세요(`JustSayIt doctor`에서 경고 확인). |
-| 단축키가 안 먹힘 | 다른 앱이 `Ctrl+Alt+D`를 쓰고 있습니다. `JustSayIt config --set hotkey=ctrl+shift+d`로 `ctrl+shift+d`나 `f9`로 바꾸세요. |
+| 영어 외 받아쓰기 결과가 이상함 | 영어 전용 모델일 수 있습니다: `justsayit setup`을 실행하세요(`justsayit doctor`에서 경고 확인). |
+| 단축키가 안 먹힘 | 다른 앱이 `Ctrl+Alt+D`를 쓰고 있습니다. `justsayit config --set hotkey=ctrl+shift+d`로 `ctrl+shift+d`나 `f9`로 바꾸세요. |
 | 첫 실행이 느림 | Whisper 모델을 한 번 내려받는 중입니다. |
 
 로그: `%LOCALAPPDATA%\justsayit\justsayit.log`.

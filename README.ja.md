@@ -30,6 +30,7 @@
 </p>
 
 <p align="center">
+  <a href="#新着情報">新着情報</a> ·
   <a href="#できること">できること</a> ·
   <a href="#対象ユーザー">対象ユーザー</a> ·
   <a href="#クイックスタート">クイックスタート</a> ·
@@ -56,7 +57,15 @@
 |---|---|
 | **できること** | マイクから音声を取り込み、話し終わりを検出し（VAD）、Whisper でローカルに文字起こしして `Ctrl+V` でテキストを貼り付けます（`opencode run` で送信することも可能）。音声は PC の外に出ません。 |
 | **何のためか** | OpenCode、ターミナル、エディター、ブラウザー、その他テキスト欄のあるアプリに、プロンプトやコミットメッセージ、issue、チャットの返信、メモを音声で入力するため。 |
-| **使い方** | `install.ps1`、Releases の `.exe`、または `pipx install justsayit` でインストールし、`JustSayIt setup` を一度実行します。あとは `Ctrl+Alt+D` を押して話し、間を置いて Enter を押すだけ。オプションで `JustSayIt widget` を使うと、クリックで音声入力できるフローティングボタンが追加されます。 |
+| **使い方** | `install.ps1`、Releases の `.exe`、または `pipx install justsayit` でインストールし、`justsayit setup` を一度実行します。あとは `Ctrl+Alt+D` を押して話し、間を置いて Enter を押すだけ。オプションで `justsayit widget` を使うと、クリックで音声入力できるフローティングボタンが追加されます。 |
+
+## 新着情報
+
+- **0.4.4** —— コマンドは小文字で入力できます：`justsayit setup`、`justsayit run`、`justsayit widget`。大文字の `JustSayIt` も引き続き使えます。
+- **0.4.3** —— `justsayit setup` が**録音を始めるホットキー**をリストから選べるようになりました（既定は `Ctrl+Alt+D`、ほかに `Ctrl+Alt+Space`、`Ctrl+Alt+J`、`Ctrl+Alt+K`、`Ctrl+Alt+U`、`Ctrl+Alt+X`）。完了時にも選んだホットキーが表示されます。`--hotkey "ctrl+alt+space"` で指定することもできます。
+- **0.4.2** —— インターフェースの言語を選ぶまで、setup は常に英語で始まります。
+
+すべてのリリースは [CHANGELOG.md](CHANGELOG.md) をご覧ください。
 
 ## できること
 
@@ -84,7 +93,7 @@
 ```powershell
 git clone https://github.com/pedroFurlaniQA/JustSayIt.git
 cd JustSayIt
-powershell -ExecutionPolicy Bypass -File install.ps1   # インストールし、JustSayIt setup を実行し、PATH にコマンドを追加して自動起動を有効にします
+powershell -ExecutionPolicy Bypass -File install.ps1   # インストールし、justsayit setup を実行し、PATH にコマンドを追加して自動起動を有効にします
 ```
 
 1. setup の 4 つの質問に答えます：**インターフェースの言語**、**音声入力の言語**、**ホットキー**、**モデルの品質**。
@@ -111,7 +120,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-スクリプトは `%LOCALAPPDATA%\justsayit` に独立した環境を作り、パッケージをインストールし、**`JustSayIt setup`**（インターフェースの言語、音声入力の言語、ホットキー、Whisper モデル）を実行し、`JustSayIt` コマンドを PATH に追加して、Windows の自動起動を有効にします（既定のホットキー：`Ctrl+Alt+D`）。
+スクリプトは `%LOCALAPPDATA%\justsayit` に独立した環境を作り、パッケージをインストールし、**`justsayit setup`**（インターフェースの言語、音声入力の言語、ホットキー、Whisper モデル）を実行し、`justsayit` コマンドを PATH に追加して、Windows の自動起動を有効にします（既定のホットキー：`Ctrl+Alt+D`）。
 
 GitHub から直接実行することもできます：
 
@@ -134,13 +143,13 @@ irm https://raw.githubusercontent.com/pedroFurlaniQA/JustSayIt/main/install.ps1 
 
 ```powershell
 pipx install justsayit
-JustSayIt setup
-JustSayIt run
+justsayit setup
+justsayit run
 ```
 
 ## セットアップと言語
 
-`JustSayIt setup` は短い CLI ウィザードです（`install.ps1` からも実行されます）：
+`justsayit setup` は短い CLI ウィザードです（`install.ps1` からも実行されます）：
 
 1. **インターフェースの言語** —— English、Português (Brasil)、Español、Français、Deutsch。
 2. **音声入力の言語** —— 実際に話す言語。
@@ -159,26 +168,26 @@ Whisper は多言語モデルで対応している音声入力言語（`en`、`p
 言語を変えたときはもう一度実行するか、スクリプト用にフラグを渡します：
 
 ```powershell
-JustSayIt setup                                   # 対話式
-JustSayIt setup --ui-language pt_BR --language pt --quality accurate
-JustSayIt setup --language pt --hotkey "ctrl+alt+space"
-JustSayIt setup --language en --quality fast      # tiny.en
-JustSayIt setup --yes                             # 現在の既定値をそのまま使う
-JustSayIt setup --language pt --no-download       # 設定だけ保存する
+justsayit setup                                   # 対話式
+justsayit setup --ui-language pt_BR --language pt --quality accurate
+justsayit setup --language pt --hotkey "ctrl+alt+space"
+justsayit setup --language en --quality fast      # tiny.en
+justsayit setup --yes                             # 現在の既定値をそのまま使う
+justsayit setup --language pt --no-download       # 設定だけ保存する
 ```
 
-設定を変えずに 1 回だけ表示言語を変えるには、`JustSayIt --ui-language pt_BR doctor` を使うか、`JUSTSAYIT_UI_LANGUAGE=pt_BR` を設定します。
+設定を変えずに 1 回だけ表示言語を変えるには、`justsayit --ui-language pt_BR doctor` を使うか、`JUSTSAYIT_UI_LANGUAGE=pt_BR` を設定します。
 
 ## 使い方
 
 ```powershell
-JustSayIt run          # バックグラウンドでホットキー（Ctrl+Alt+D）を待ち受けます
-JustSayIt widget       # フローティングウィジェットを開きます（クリックで録音・貼り付け）
-JustSayIt once         # 1 回分だけ録音・文字起こし・貼り付けして終了します
-JustSayIt setup        # インターフェース/音声入力の言語、ホットキー、Whisper モデルを選びます
-JustSayIt devices      # マイクの一覧（設定の "device" に指定するため）
-JustSayIt doctor       # 依存関係、マイク、モデル、ウィジェット、ホットキーを確認します
-JustSayIt config --open
+justsayit run          # バックグラウンドでホットキー（Ctrl+Alt+D）を待ち受けます
+justsayit widget       # フローティングウィジェットを開きます（クリックで録音・貼り付け）
+justsayit once         # 1 回分だけ録音・文字起こし・貼り付けして終了します
+justsayit setup        # インターフェース/音声入力の言語、ホットキー、Whisper モデルを選びます
+justsayit devices      # マイクの一覧（設定の "device" に指定するため）
+justsayit doctor       # 依存関係、マイク、モデル、ウィジェット、ホットキーを確認します
+justsayit config --open
 ```
 
 録音中：
@@ -209,19 +218,19 @@ JustSayIt config --open
 
 ウィジェットをクリックするとターミナルからフォーカスが奪われるため、JustSayIt は自分以外の最後のフォアグラウンドウィンドウを覚えておき、`SetForegroundWindow` でフォーカスを戻してから `Ctrl+V` を送ります。
 
-`JustSayIt run` と一緒に開く（自動起動も含む）：
+`justsayit run` と一緒に開く（自動起動も含む）：
 
 ```powershell
-JustSayIt config --set widget=true
+justsayit config --set widget=true
 # または 1 回だけ：
-JustSayIt run --widget
+justsayit run --widget
 ```
 
-> ウィジェットは Windows 版 Python に同梱の Tkinter を使います。Tk のない最小構成ではグローバルホットキーだけを使ってください（`JustSayIt doctor` が警告します）。
+> ウィジェットは Windows 版 Python に同梱の Tkinter を使います。Tk のない最小構成ではグローバルホットキーだけを使ってください（`justsayit doctor` が警告します）。
 
 ### OpenCode と使う
 
-1. `JustSayIt run`（または Windows の自動起動）を実行し、必要なら `JustSayIt widget` も起動します。
+1. `justsayit run`（または Windows の自動起動）を実行し、必要なら `justsayit widget` も起動します。
 2. OpenCode を開いてプロンプトをクリックします。
 3. `Ctrl+Alt+D`（またはウィジェットをクリック）を押して話し、テキストが出るのを待ちます。
 4. 確認して Enter を押します。
@@ -248,9 +257,9 @@ OpenCode は `prompt.paste` を `Ctrl+V` に割り当てているので、文字
 | `ui_language` | `en` | インターフェースの言語：`en`、`pt_BR`、`es`、`fr`、`de`、`auto`（システム） |
 | `hotkey` | `ctrl+alt+d` | グローバルホットキー（`keyboard` ライブラリの書式） |
 | `suppress_hotkey` | `true` | フォーカス中のアプリにホットキーを渡さない |
-| `widget` | `false` | `JustSayIt run` と一緒にフローティングウィジェットを開く |
+| `widget` | `false` | `justsayit run` と一緒にフローティングウィジェットを開く |
 | `model` | `small.en` | `tiny`、`base`、`small`、`medium`、`large-v3`（英語専用は `.en` を付ける） |
-| `language` | `en` | 音声入力の言語（`auto` で自動検出。`JustSayIt setup` を参照） |
+| `language` | `en` | 音声入力の言語（`auto` で自動検出。`justsayit setup` を参照） |
 | `device` | `null` | マイク（番号または名前） |
 | `vad` | `webrtc` | `webrtc` または `energy`（フォールバック） |
 | `vad_aggressiveness` | `2` | 0〜3。騒がしい場所では上げる |
@@ -266,7 +275,7 @@ OpenCode は `prompt.paste` を `Ctrl+V` に割り当てているので、文字
 コマンドラインから設定する：
 
 ```powershell
-JustSayIt config --set model=medium --set hotkey="ctrl+shift+d"
+justsayit config --set model=medium --set hotkey="ctrl+shift+d"
 ```
 
 ## 仕組み
@@ -320,12 +329,12 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # .exe をビルドしま�
 | --- | --- |
 | OpenCode に貼り付かない | カーソルがプロンプトの外にある、またはターミナルが `Ctrl+V` に対応していない：`shift+insert`/`type` を使ってください。OpenCode を管理者として実行している場合は JustSayIt も管理者で実行します。 |
 | ウィジェットが違う場所に貼り付ける | フォーカスはクリック前に最後にアクティブだったウィンドウに戻ります。閉じていたり最小化されていた場合は現在のウィンドウに入ります。 |
-| ウィジェットが開かない | Python に Tkinter がない（`JustSayIt doctor` が警告）；グローバルホットキーを使うか、Tcl/Tk 付きの Python を入れ直してください。 |
-| 何も聞こえない | `JustSayIt devices` で確認して `device` を設定；`vad_aggressiveness: 1` も試してください。 |
+| ウィジェットが開かない | Python に Tkinter がない（`justsayit doctor` が警告）；グローバルホットキーを使うか、Tcl/Tk 付きの Python を入れ直してください。 |
+| 何も聞こえない | `justsayit devices` で確認して `device` を設定；`vad_aggressiveness: 1` も試してください。 |
 | 話の途中で切れる | `silence_ms` を増やします（例：1500）。 |
 | 言葉を間違える | `model: medium` を使い、用語を `initial_prompt` に追加します。 |
-| 英語以外の音声入力でおかしな結果になる | 英語専用モデルの可能性があります：`JustSayIt setup` を実行してください（`JustSayIt doctor` で警告を確認できます）。 |
-| ホットキーが効かない | 別のアプリが `Ctrl+Alt+D` を使っています。`JustSayIt config --set hotkey=ctrl+shift+d` で `ctrl+shift+d` か `f9` に変えてください。 |
+| 英語以外の音声入力でおかしな結果になる | 英語専用モデルの可能性があります：`justsayit setup` を実行してください（`justsayit doctor` で警告を確認できます）。 |
+| ホットキーが効かない | 別のアプリが `Ctrl+Alt+D` を使っています。`justsayit config --set hotkey=ctrl+shift+d` で `ctrl+shift+d` か `f9` に変えてください。 |
 | 初回実行が遅い | Whisper モデルの一度きりのダウンロードです。 |
 
 ログ：`%LOCALAPPDATA%\justsayit\justsayit.log`。

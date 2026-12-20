@@ -6,7 +6,7 @@
     Creates an isolated Python environment in %LOCALAPPDATA%\justsayit, installs
     the package, asks for the interface language, dictation language, recording
     hotkey and model quality (picking and downloading the right Whisper model),
-    adds the "JustSayIt" command to the user PATH and enables autostart.
+    adds the "justsayit" command to the user PATH and enables autostart.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File install.ps1
@@ -117,7 +117,7 @@ if (-not $NoSetup) {
     if ($NoDownload) { $setupArgs += "--no-download" }
     & $python @setupArgs
     if ($LASTEXITCODE -ne 0) {
-        Write-Warn "'JustSayIt setup' did not finish; run 'JustSayIt setup' later to choose your language, hotkey and model."
+        Write-Warn "'justsayit setup' did not finish; run 'justsayit setup' later to choose your language, hotkey and model."
     }
 }
 
@@ -135,12 +135,12 @@ if ($NoSetup) {
     }
 }
 & $python @configArgs
-if ($LASTEXITCODE -ne 0) { Write-Warn "Could not write the config; run 'JustSayIt config --open' later." }
+if ($LASTEXITCODE -ne 0) { Write-Warn "Could not write the config; run 'justsayit config --open' later." }
 
 if (-not $NoPath) {
-    Write-Step "Adding the 'JustSayIt' command to the user PATH"
+    Write-Step "Adding the 'justsayit' command to the user PATH"
     New-Item -ItemType Directory -Force -Path $bin | Out-Null
-    $shimPath = Join-Path $bin "JustSayIt.cmd"
+    $shimPath = Join-Path $bin "justsayit.cmd"
     $shim = "@echo off`r`n`"$python`" -m justsayit %*`r`n"
     Set-Content -Path $shimPath -Value $shim -Encoding ASCII
     $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
@@ -148,7 +148,7 @@ if (-not $NoPath) {
     if ($userPath -notlike "*$bin*") {
         $newPath = ($userPath.TrimEnd(";") + ";" + $bin).TrimStart(";")
         [Environment]::SetEnvironmentVariable("Path", $newPath, "User")
-        Write-Ok "PATH updated (open a new terminal to use 'JustSayIt')."
+        Write-Ok "PATH updated (open a new terminal to use 'justsayit')."
     } else {
         Write-Ok "PATH already configured."
     }
@@ -171,12 +171,12 @@ Write-Host ""
 Write-Host "  Hotkey:    $hotkeyShown"
 Write-Host "  Language:  $langShown  (interface: $uiShown)"
 Write-Host "  Model:     $modelShown"
-Write-Host "  Start:     JustSayIt run        (or: $python -m justsayit run)"
-Write-Host "  Try it:    JustSayIt once"
-Write-Host "  Widget:    JustSayIt widget     (or: JustSayIt config --set widget=true)"
-Write-Host "  Setup:     JustSayIt setup      (change language / hotkey / model later)"
-Write-Host "  Help:      JustSayIt --help"
-Write-Host "  Config:    JustSayIt config --open"
+Write-Host "  Start:     justsayit run        (or: $python -m justsayit run)"
+Write-Host "  Try it:    justsayit once"
+Write-Host "  Widget:    justsayit widget     (or: justsayit config --set widget=true)"
+Write-Host "  Setup:     justsayit setup      (change language / hotkey / model later)"
+Write-Host "  Help:      justsayit --help"
+Write-Host "  Config:    justsayit config --open"
 Write-Host ""
 if ($NoDownload -or $NoSetup) {
     Write-Host "The '$modelShown' model is downloaded on first use (once)." -ForegroundColor DarkGray

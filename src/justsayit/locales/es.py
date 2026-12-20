@@ -3,7 +3,7 @@
 MESSAGES: dict[str, str] = {
     # --- app / argparse ---------------------------------------------------
     "app.desc": "Dictado por voz local (Whisper + VAD) que pega el texto en cualquier app. Hecho para OpenCode.",
-    "app.epilog": "Ejemplos: JustSayIt run | JustSayIt widget | JustSayIt once | JustSayIt setup | JustSayIt doctor",
+    "app.epilog": "Ejemplos: justsayit run | justsayit widget | justsayit once | justsayit setup | justsayit doctor",
     "cmd.run.help": "queda en segundo plano esperando el atajo (por defecto)",
     "cmd.widget.help": "abre el widget flotante (clic para grabar y pegar)",
     "cmd.once.help": "graba una frase, transcribe y pega; luego sale",
@@ -16,7 +16,7 @@ MESSAGES: dict[str, str] = {
     "arg.model": "modelo Whisper: tiny, base, small, medium, large-v3 (añade .en para solo inglés)",
     "arg.language": "código del idioma del dictado (en, pt, es...) o 'auto'",
     "arg.ui_language": "idioma de la interfaz: en, pt_BR, es, fr, de o 'auto'",
-    "arg.device": "número o nombre del micrófono (ver 'JustSayIt devices')",
+    "arg.device": "número o nombre del micrófono (ver 'justsayit devices')",
     "arg.hotkey": "atajo global, p. ej. ctrl+alt+d",
     "arg.run": 'envía por CLI en vez de pegar, p. ej. "opencode run"',
     "arg.run_cwd": "carpeta de trabajo para --run",
@@ -64,7 +64,7 @@ MESSAGES: dict[str, str] = {
     "log.widget_opened": "Widget abierto: clic para grabar, arrastra para mover, clic derecho para opciones.",
     "log.tk_missing": "Tkinter no está disponible ({error}); el widget necesita el Tk de Python.",
     "log.saved_text": "Texto guardado en {path}",
-    "log.english_only_mismatch": "El modelo '{model}' es solo para inglés pero el idioma es '{language}'; ejecuta 'JustSayIt setup' para elegir el modelo adecuado.",
+    "log.english_only_mismatch": "El modelo '{model}' es solo para inglés pero el idioma es '{language}'; ejecuta 'justsayit setup' para elegir el modelo adecuado.",
     "log.wav_unsupported": "WAV de {bits} bits no compatible",
     # --- widget -----------------------------------------------------------
     "widget.listening": "grabando...",
@@ -102,7 +102,7 @@ MESSAGES: dict[str, str] = {
     "doctor.widget": "Widget flotante (opcional): ok",
     "doctor.widget_error": "Widget flotante (opcional): no disponible ({error})",
     "doctor.model": "Modelo: {model} (idioma: {language})",
-    "doctor.model_mismatch": "Atención: '{model}' solo entiende inglés; ejecuta 'JustSayIt setup' para elegir el modelo adecuado para '{language}'.",
+    "doctor.model_mismatch": "Atención: '{model}' solo entiende inglés; ejecuta 'justsayit setup' para elegir el modelo adecuado para '{language}'.",
     "doctor.result_ok": "Resultado: todo listo.",
     "doctor.result_fail": "Resultado: corrige los puntos anteriores.",
     # --- setup ------------------------------------------------------------
@@ -120,6 +120,6 @@ MESSAGES: dict[str, str] = {
     "setup.invalid_quality": "Calidad desconocida: {quality}. Válidas: {choices}",
     "setup.saved": "Ajustes guardados: language={language}, model={model}, ui_language={ui}, hotkey={hotkey}",
     "setup.model_failed": "No se pudo descargar el modelo '{model}': {error}",
-    "setup.done": "Configuración terminada. Inicia con 'JustSayIt run' o 'JustSayIt widget' y pulsa {hotkey} para empezar a grabar.",
+    "setup.done": "Configuración terminada. Inicia con 'justsayit run' o 'justsayit widget' y pulsa {hotkey} para empezar a grabar.",
     "setup.english_only_hint": "Modelo solo inglés ({model}): más rápido y preciso para inglés.",
 }

@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.4.4] - 2026-12-20
+
+### Added
+
+- **Lowercase command**: `justsayit` is now the primary console command (`justsayit setup`, `justsayit run`, `justsayit widget`). The capitalized `JustSayIt` entry point, shim and `JustSayIt.exe` keep working, so existing shortcuts and scripts are unaffected.
+- **"What's new" section** at the top of all 8 READMEs, highlighting the latest releases (lowercase command, hotkey picker in setup, English-first setup).
+- `install.ps1` now creates the `justsayit.cmd` PATH shim and prints lowercase command examples.
+
+### Changed
+
+- CLI help, usage examples, setup messages, installer output, release notes and READMEs now show the lowercase `justsayit` command.
+
 ## [0.4.3] - 2026-12-20
 
 ### Added

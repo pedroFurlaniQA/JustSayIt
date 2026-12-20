@@ -3,7 +3,7 @@
 MESSAGES: dict[str, str] = {
     # --- app / argparse ---------------------------------------------------
     "app.desc": "Lokales Voice-Diktat (Whisper + VAD), das Text in jede App einfügt. Für OpenCode gebaut.",
-    "app.epilog": "Beispiele: JustSayIt run | JustSayIt widget | JustSayIt once | JustSayIt setup | JustSayIt doctor",
+    "app.epilog": "Beispiele: justsayit run | justsayit widget | justsayit once | justsayit setup | justsayit doctor",
     "cmd.run.help": "im Hintergrund auf den Hotkey warten (Standard)",
     "cmd.widget.help": "schwebendes Widget öffnen (klicken zum Aufnehmen und Einfügen)",
     "cmd.once.help": "eine Äußerung aufnehmen, transkribieren und einfügen, dann beenden",
@@ -16,7 +16,7 @@ MESSAGES: dict[str, str] = {
     "arg.model": "Whisper-Modell: tiny, base, small, medium, large-v3 (.en für nur Englisch)",
     "arg.language": "Sprachcode für das Diktat (en, pt, es...) oder 'auto'",
     "arg.ui_language": "Oberflächensprache: en, pt_BR, es, fr, de oder 'auto'",
-    "arg.device": "Mikrofonnummer oder -name (siehe 'JustSayIt devices')",
+    "arg.device": "Mikrofonnummer oder -name (siehe 'justsayit devices')",
     "arg.hotkey": "globaler Hotkey, z. B. ctrl+alt+d",
     "arg.run": 'per CLI senden statt einfügen, z. B. "opencode run"',
     "arg.run_cwd": "Arbeitsverzeichnis für --run",
@@ -64,7 +64,7 @@ MESSAGES: dict[str, str] = {
     "log.widget_opened": "Widget geöffnet: klicken zum Aufnehmen, ziehen zum Verschieben, Rechtsklick für Optionen.",
     "log.tk_missing": "Tkinter ist nicht verfügbar ({error}); das Widget benötigt das Python-Tk.",
     "log.saved_text": "Text gespeichert in {path}",
-    "log.english_only_mismatch": "Modell '{model}' ist nur für Englisch, aber die Sprache ist '{language}'; führe 'JustSayIt setup' aus, um das passende Modell zu wählen.",
+    "log.english_only_mismatch": "Modell '{model}' ist nur für Englisch, aber die Sprache ist '{language}'; führe 'justsayit setup' aus, um das passende Modell zu wählen.",
     "log.wav_unsupported": "WAV mit {bits} Bit wird nicht unterstützt",
     # --- widget -----------------------------------------------------------
     "widget.listening": "aufnahme...",
@@ -102,7 +102,7 @@ MESSAGES: dict[str, str] = {
     "doctor.widget": "Schwebendes Widget (optional): ok",
     "doctor.widget_error": "Schwebendes Widget (optional): nicht verfügbar ({error})",
     "doctor.model": "Modell: {model} (Sprache: {language})",
-    "doctor.model_mismatch": "Warnung: '{model}' versteht nur Englisch; führe 'JustSayIt setup' aus, um das richtige Modell für '{language}' zu wählen.",
+    "doctor.model_mismatch": "Warnung: '{model}' versteht nur Englisch; führe 'justsayit setup' aus, um das richtige Modell für '{language}' zu wählen.",
     "doctor.result_ok": "Ergebnis: alles bereit.",
     "doctor.result_fail": "Ergebnis: behebe die Punkte oben.",
     # --- setup ------------------------------------------------------------
@@ -120,6 +120,6 @@ MESSAGES: dict[str, str] = {
     "setup.invalid_quality": "Unbekannte Qualität: {quality}. Gültig: {choices}",
     "setup.saved": "Einstellungen gespeichert: language={language}, model={model}, ui_language={ui}, hotkey={hotkey}",
     "setup.model_failed": "Modell '{model}' konnte nicht heruntergeladen werden: {error}",
-    "setup.done": "Einrichtung abgeschlossen. Starte mit 'JustSayIt run' oder 'JustSayIt widget' und drücke {hotkey}, um die Aufnahme zu starten.",
+    "setup.done": "Einrichtung abgeschlossen. Starte mit 'justsayit run' oder 'justsayit widget' und drücke {hotkey}, um die Aufnahme zu starten.",
     "setup.english_only_hint": "Englisch-only-Modell ({model}): schneller und genauer für Englisch.",
 }

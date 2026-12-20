@@ -30,6 +30,7 @@
 </p>
 
 <p align="center">
+  <a href="#neuigkeiten">Neuigkeiten</a> ·
   <a href="#was-es-macht">Was es macht</a> ·
   <a href="#für-wen-es-gedacht-ist">Für wen es gedacht ist</a> ·
   <a href="#schnellstart">Schnellstart</a> ·
@@ -56,7 +57,15 @@
 |---|---|
 | **Was es macht** | Hört über dein Mikrofon zu, erkennt das Ende der Sprache (VAD), transkribiert lokal mit Whisper und fügt den Text mit `Ctrl+V` ein (oder sendet ihn mit `opencode run`). Das Audio verlässt nie deinen Computer. |
 | **Wofür es gut ist** | Prompts, Commit-Nachrichten, Issues, Chat-Antworten und Notizen in OpenCode, Terminals, Editoren, Browser und jede App mit Textfeld diktieren. |
-| **Wie du es benutzt** | Mit `install.ps1`, der `.exe` aus den Releases oder `pipx install justsayit` installieren; einmal `JustSayIt setup` ausführen; dann `Ctrl+Alt+D` drücken, sprechen, pausieren und Enter drücken. Optional: `JustSayIt widget` fügt einen schwebenden Klick-zum-Diktieren-Button hinzu. |
+| **Wie du es benutzt** | Mit `install.ps1`, der `.exe` aus den Releases oder `pipx install justsayit` installieren; einmal `justsayit setup` ausführen; dann `Ctrl+Alt+D` drücken, sprechen, pausieren und Enter drücken. Optional: `justsayit widget` fügt einen schwebenden Klick-zum-Diktieren-Button hinzu. |
+
+## Neuigkeiten
+
+- **0.4.4** — tippe den Befehl klein: `justsayit setup`, `justsayit run`, `justsayit widget`. Die großgeschriebene Form `JustSayIt` funktioniert weiterhin.
+- **0.4.3** — `justsayit setup` fragt jetzt nach dem **Hotkey zum Starten der Aufnahme** mit einer Liste von Optionen (`Ctrl+Alt+D` als Standard, `Ctrl+Alt+Space`, `Ctrl+Alt+J`, `Ctrl+Alt+K`, `Ctrl+Alt+U`, `Ctrl+Alt+X`) und zeigt ihn am Ende an. Du kannst auch `--hotkey "ctrl+alt+space"` übergeben.
+- **0.4.2** — das Setup startet immer auf Englisch, bis du die Oberflächensprache wählst.
+
+Alle Versionen stehen im [CHANGELOG.md](CHANGELOG.md).
 
 ## Was es macht
 
@@ -84,7 +93,7 @@ Hotkey drücken (oder auf das schwebende Widget klicken), sprechen, und der Text
 ```powershell
 git clone https://github.com/pedroFurlaniQA/JustSayIt.git
 cd JustSayIt
-powershell -ExecutionPolicy Bypass -File install.ps1   # installiert, startet JustSayIt setup, fügt den Befehl zum PATH hinzu und aktiviert den Autostart
+powershell -ExecutionPolicy Bypass -File install.ps1   # installiert, startet justsayit setup, fügt den Befehl zum PATH hinzu und aktiviert den Autostart
 ```
 
 1. Beantworte die vier Setup-Fragen: **Oberflächensprache**, **Diktiersprache**, **Hotkey** und **Modellqualität**.
@@ -111,7 +120,7 @@ cd JustSayIt
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-Das Skript erstellt eine isolierte Umgebung in `%LOCALAPPDATA%\justsayit`, installiert das Paket, startet **`JustSayIt setup`** (Oberflächensprache, Diktiersprache, Hotkey und Whisper-Modell), fügt den Befehl `JustSayIt` zum PATH hinzu und aktiviert den Autostart mit Windows (Standard-Hotkey: `Ctrl+Alt+D`).
+Das Skript erstellt eine isolierte Umgebung in `%LOCALAPPDATA%\justsayit`, installiert das Paket, startet **`justsayit setup`** (Oberflächensprache, Diktiersprache, Hotkey und Whisper-Modell), fügt den Befehl `justsayit` zum PATH hinzu und aktiviert den Autostart mit Windows (Standard-Hotkey: `Ctrl+Alt+D`).
 
 Alternativ direkt von GitHub:
 
@@ -134,13 +143,13 @@ Lade `JustSayIt-windows-x64.zip` von [Releases](https://github.com/pedroFurlaniQ
 
 ```powershell
 pipx install justsayit
-JustSayIt setup
-JustSayIt run
+justsayit setup
+justsayit run
 ```
 
 ## Setup und Sprachen
 
-`JustSayIt setup` ist ein kurzer CLI-Assistent (wird auch von `install.ps1` aufgerufen):
+`justsayit setup` ist ein kurzer CLI-Assistent (wird auch von `install.ps1` aufgerufen):
 
 1. **Oberflächensprache** — English, Português (Brasil), Español, Français oder Deutsch.
 2. **Diktiersprache** — die Sprache, in der du tatsächlich sprichst.
@@ -159,26 +168,26 @@ Whisper transkribiert alle angebotenen Sprachen (`en`, `pt`, `es`, `fr`, `de`, `
 Starte es erneut, wenn du die Sprache wechselst, oder nutze Optionen für Skripte:
 
 ```powershell
-JustSayIt setup                                   # interaktiv
-JustSayIt setup --ui-language pt_BR --language pt --quality accurate
-JustSayIt setup --language pt --hotkey "ctrl+alt+space"
-JustSayIt setup --language en --quality fast      # tiny.en
-JustSayIt setup --yes                             # aktuelle Standardwerte übernehmen
-JustSayIt setup --language pt --no-download       # nur Einstellungen speichern
+justsayit setup                                   # interaktiv
+justsayit setup --ui-language pt_BR --language pt --quality accurate
+justsayit setup --language pt --hotkey "ctrl+alt+space"
+justsayit setup --language en --quality fast      # tiny.en
+justsayit setup --yes                             # aktuelle Standardwerte übernehmen
+justsayit setup --language pt --no-download       # nur Einstellungen speichern
 ```
 
-Für eine einzelne Ausführung ohne Config-Änderung: `JustSayIt --ui-language pt_BR doctor` oder `JUSTSAYIT_UI_LANGUAGE=pt_BR`.
+Für eine einzelne Ausführung ohne Config-Änderung: `justsayit --ui-language pt_BR doctor` oder `JUSTSAYIT_UI_LANGUAGE=pt_BR`.
 
 ## Verwendung
 
 ```powershell
-JustSayIt run          # im Hintergrund auf den Hotkey warten (Ctrl+Alt+D)
-JustSayIt widget       # schwebendes Widget öffnen (klicken zum Aufnehmen und Einfügen)
-JustSayIt once         # eine Äußerung aufnehmen, transkribieren, einfügen, beenden
-JustSayIt setup        # Oberflächen-/Diktiersprache, Hotkey und Whisper-Modell wählen
-JustSayIt devices      # Mikrofone auflisten (für "device" in der Config)
-JustSayIt doctor       # Abhängigkeiten, Mikrofon, Modell, Widget und Hotkey prüfen
-JustSayIt config --open
+justsayit run          # im Hintergrund auf den Hotkey warten (Ctrl+Alt+D)
+justsayit widget       # schwebendes Widget öffnen (klicken zum Aufnehmen und Einfügen)
+justsayit once         # eine Äußerung aufnehmen, transkribieren, einfügen, beenden
+justsayit setup        # Oberflächen-/Diktiersprache, Hotkey und Whisper-Modell wählen
+justsayit devices      # Mikrofone auflisten (für "device" in der Config)
+justsayit doctor       # Abhängigkeiten, Mikrofon, Modell, Widget und Hotkey prüfen
+justsayit config --open
 ```
 
 Während der Aufnahme:
@@ -209,19 +218,19 @@ Beschriftungen und Menü folgen der gewählten Oberflächensprache.
 
 Da der Klick dem Terminal den Fokus nimmt, merkt sich JustSayIt das letzte Vordergrundfenster, das nicht von JustSayIt stammt, holt den Fokus per `SetForegroundWindow` zurück und sendet erst dann `Ctrl+V`.
 
-Zusammen mit `JustSayIt run` öffnen (auch beim Autostart):
+Zusammen mit `justsayit run` öffnen (auch beim Autostart):
 
 ```powershell
-JustSayIt config --set widget=true
+justsayit config --set widget=true
 # oder einmalig:
-JustSayIt run --widget
+justsayit run --widget
 ```
 
-> Das Widget nutzt das Tkinter, das mit Python unter Windows geliefert wird. Bei minimalen Installationen ohne Tk nutze nur den globalen Hotkey (`JustSayIt doctor` warnt).
+> Das Widget nutzt das Tkinter, das mit Python unter Windows geliefert wird. Bei minimalen Installationen ohne Tk nutze nur den globalen Hotkey (`justsayit doctor` warnt).
 
 ### Mit OpenCode
 
-1. `JustSayIt run` (oder Windows-Autostart) und optional `JustSayIt widget`.
+1. `justsayit run` (oder Windows-Autostart) und optional `justsayit widget`.
 2. OpenCode öffnen und in den Prompt klicken.
 3. `Ctrl+Alt+D` (oder Widget klicken), sprechen, auf den Text warten.
 4. Prüfen und Enter drücken.
@@ -248,9 +257,9 @@ Datei: `%APPDATA%\justsayit\config.json` (wird beim ersten Start erstellt).
 | `ui_language` | `en` | Oberflächensprache: `en`, `pt_BR`, `es`, `fr`, `de` oder `auto` (System) |
 | `hotkey` | `ctrl+alt+d` | Globaler Hotkey (Syntax der `keyboard`-Bibliothek) |
 | `suppress_hotkey` | `true` | Hotkey gelangt nicht an die aktive App |
-| `widget` | `false` | Schwebendes Widget mit `JustSayIt run` öffnen |
+| `widget` | `false` | Schwebendes Widget mit `justsayit run` öffnen |
 | `model` | `small.en` | `tiny`, `base`, `small`, `medium`, `large-v3` (+ `.en` für nur Englisch) |
-| `language` | `en` | Diktiersprache (`auto` erkennt; siehe `JustSayIt setup`) |
+| `language` | `en` | Diktiersprache (`auto` erkennt; siehe `justsayit setup`) |
 | `device` | `null` | Mikrofon (Nummer oder Name) |
 | `vad` | `webrtc` | `webrtc` oder `energy` (Ersatz) |
 | `vad_aggressiveness` | `2` | 0–3; in lauter Umgebung erhöhen |
@@ -266,7 +275,7 @@ Datei: `%APPDATA%\justsayit\config.json` (wird beim ersten Start erstellt).
 Per Kommandozeile setzen:
 
 ```powershell
-JustSayIt config --set model=medium --set hotkey="ctrl+shift+d"
+justsayit config --set model=medium --set hotkey="ctrl+shift+d"
 ```
 
 ## Funktionsweise
@@ -320,12 +329,12 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # baut die .exe
 | --- | --- |
 | Fügt nicht in OpenCode ein | Cursor nicht im Prompt oder Terminal ohne `Ctrl+V`: `shift+insert`/`type` nutzen. Läuft OpenCode als Administrator, muss JustSayIt das auch. |
 | Widget fügt an falscher Stelle ein | Der Fokus geht an das zuletzt aktive Fenster vor dem Klick zurück; wurde es geschlossen/minimiert, landet der Text im aktuellen Fenster. |
-| Widget öffnet nicht | Tkinter fehlt in Python (`JustSayIt doctor` warnt); globalen Hotkey nutzen oder Python mit Tcl/Tk neu installieren. |
-| Hört nichts | `JustSayIt devices` und `device` setzen; `vad_aggressiveness: 1` testen. |
+| Widget öffnet nicht | Tkinter fehlt in Python (`justsayit doctor` warnt); globalen Hotkey nutzen oder Python mit Tcl/Tk neu installieren. |
+| Hört nichts | `justsayit devices` und `device` setzen; `vad_aggressiveness: 1` testen. |
 | Schneidet Sprache ab | `silence_ms` erhöhen (z. B. 1500). |
 | Falsche Wörter | `model: medium` nutzen und Begriffe in `initial_prompt` ergänzen. |
-| Deutsches Diktat liefert seltsame Ergebnisse | Möglicherweise ein nur-englisches Modell: `JustSayIt setup` ausführen (oder `JustSayIt doctor` für eine Warnung). |
-| Hotkey funktioniert nicht | Eine andere App nutzt `Ctrl+Alt+D`; auf `ctrl+shift+d` oder `f9` wechseln mit `JustSayIt config --set hotkey=ctrl+shift+d`. |
+| Deutsches Diktat liefert seltsame Ergebnisse | Möglicherweise ein nur-englisches Modell: `justsayit setup` ausführen (oder `justsayit doctor` für eine Warnung). |
+| Hotkey funktioniert nicht | Eine andere App nutzt `Ctrl+Alt+D`; auf `ctrl+shift+d` oder `f9` wechseln mit `justsayit config --set hotkey=ctrl+shift+d`. |
 | Erster Start dauert lange | Das ist der einmalige Download des Whisper-Modells. |
 
 Log: `%LOCALAPPDATA%\justsayit\justsayit.log`.

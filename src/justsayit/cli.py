@@ -14,7 +14,7 @@ from .config import DEFAULTS, apply_overrides, config_path, load_config, save_co
 from .i18n import set_language, t
 from .logs import log, set_console
 
-PROG = "JustSayIt"
+PROG = "justsayit"
 
 
 def _common(parser: argparse.ArgumentParser, suppress_defaults: bool = True) -> None:
