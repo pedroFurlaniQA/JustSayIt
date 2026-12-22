@@ -45,7 +45,7 @@
 
 ---
 
-> **just say it** /dʒʌst seɪ ɪt/ *(phrase)*: skip the keyboard — press a hotkey, say what you mean, pause, and your words are in the prompt.
+> **just say it** *(phrase)*: skip the keyboard — press a hotkey, say what you mean, pause, and your words are in the prompt.
 
 **Want to stop typing — in chat, email, notes, documents, your terminal or any browser field — without your voice ever leaving your PC?**
 
