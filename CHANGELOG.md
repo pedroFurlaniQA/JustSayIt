@@ -4,6 +4,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-22
+
+### Added
+
+- **Liquid-glass widget on Qt (PySide6)**: the floating widget is now rendered by the liquid-glass material engine instead of Tkinter. It captures the real desktop behind the widget, blurs it, adds dark ink tint, light sheen, rim thickness, edge refraction, cursor-following specular highlight and microphone-reactive glow. Non-Windows or capture-less sessions fall back to a procedural glass backdrop.
+- New `glass` section in `config.json` (and `config.example.json`) to tune the look: `material_opacity`, `backdrop_blur`, `refraction_strength`, `glass_thickness`, `edge_distortion`, `chromatic_dispersion`, `specular_intensity`, `ambient_shadow`, `cursor_reactive`, `audio_reactive`, `tint_dark`, `tint_light`, `rim_color`, per-state `glow` and timing fields.
+- **Live microphone levels in the widget**: `record_audio` reports `(peak, rms)` about every 50 ms through the new `Dictation.on_level` hook, so the waveform bars and the glass glow follow your real voice (a gentle synthetic pulse is used only while no level has arrived yet).
+- Widget keeps the full review flow in Qt: editable transcript, **Copy** (with "Copied!" feedback), **Paste** restoring the previous window, **Record again**, `Esc`/`×` to discard, drag on the header, right-click menu (record, open config, quit) and saved position.
+- Review box visual polish: larger title, divider under the header, glowing mic badge, roomier transcript panel and better-aligned close button.
+- New, i18n'd interface strings for the editor placeholder and the Qt-missing message in all 5 locales.
+- All 8 READMEs now highlight 0.5.0 in "What's new" and describe the Qt/liquid-glass widget, the `glass` config section and the Qt requirement instead of the old Tkinter/DWM notes.
+
+### Changed
+
+- `PySide6>=6.6` is now a runtime dependency of `justsayit`.
+- Widget state/result callbacks are delivered to the Qt GUI thread through signals, so `Dictation` can keep notifying from its worker thread.
+- Glass tint now uses the dark ink colour at `material_opacity` plus a subtle light sheen, keeping text readable at any opacity.
+
+### Fixed
+
+- The widget no longer triggers recording twice per mic click, restores its last position and re-centres the review box over the compact pill.
+- `material_engine` no longer imports `QPen` from the wrong module or double-renders the glass surface.
+- `tests/test_material_engine.py` is now a proper pytest module (headless via Qt's offscreen platform) covering material config, rendering, engine and widget behaviour.
+
 ## [0.4.5] - 2026-12-20
 
 ### Added

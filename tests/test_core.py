@@ -100,7 +100,9 @@ def test_on_result_hook_takes_over_delivery(monkeypatch):
 
     cfg = dict(DEFAULTS, beep=False, paste=False)
     delivered = []
-    monkeypatch.setattr(app_mod, "record_audio", lambda cfg, stop: (np.zeros(1600, dtype=np.float32), True))
+    monkeypatch.setattr(
+        app_mod, "record_audio", lambda cfg, stop, on_level=None: (np.zeros(1600, dtype=np.float32), True)
+    )
     monkeypatch.setattr(app_mod, "beep", lambda *args, **kwargs: None)
     monkeypatch.setattr(app_mod, "deliver", lambda *args, **kwargs: delivered.append((args, kwargs)))
     dictation = app_mod.Dictation(cfg)
@@ -118,12 +120,48 @@ def test_on_result_hook_takes_over_delivery(monkeypatch):
     assert delivered == []
 
 
+def test_on_level_hook_receives_live_microphone_levels(monkeypatch):
+    from justsayit import app as app_mod
+    from justsayit.audio import frame_levels
+
+    def fake_record(cfg, stop, on_level=None):
+        assert callable(on_level)
+        on_level(0.5, 0.25)
+        return np.zeros(1600, dtype=np.float32), True
+
+    cfg = dict(DEFAULTS, beep=False, paste=False)
+    monkeypatch.setattr(app_mod, "record_audio", fake_record)
+    monkeypatch.setattr(app_mod, "beep", lambda *args, **kwargs: None)
+    dictation = app_mod.Dictation(cfg)
+    monkeypatch.setattr(dictation, "prepare", lambda: None)
+    monkeypatch.setattr(dictation.transcriber, "transcribe", lambda audio: "hello")
+    levels = []
+    dictation.on_level = lambda peak, rms: levels.append((peak, rms))
+    assert dictation.listen() == "hello"
+    assert levels == [(0.5, 0.25)]
+
+    # A raising callback must never break dictation.
+    def broken(peak, rms):
+        raise RuntimeError("boom")
+
+    dictation.on_level = broken
+    dictation.listen()
+
+    # Raw frame levels: silence is zero, speech is lifted into 0..1.
+    assert frame_levels(np.zeros((480, 1), dtype=np.int16)) == (0.0, 0.0)
+    peak, rms = frame_levels(np.full((480, 1), 16384, dtype=np.int16))
+    assert 0.0 < peak <= 1.0 and 0.0 < rms <= 1.0
+    assert frame_levels(np.full((4, 1), 32767, dtype=np.int16)) == (1.0, 1.0)
+
+
 def test_without_on_result_dictation_still_autopastes(monkeypatch):
     from justsayit import app as app_mod
 
     cfg = dict(DEFAULTS, beep=False, paste=True)
     delivered = []
-    monkeypatch.setattr(app_mod, "record_audio", lambda cfg, stop: (np.zeros(1600, dtype=np.float32), True))
+    monkeypatch.setattr(
+        app_mod, "record_audio", lambda cfg, stop, on_level=None: (np.zeros(1600, dtype=np.float32), True)
+    )
     monkeypatch.setattr(app_mod, "beep", lambda *args, **kwargs: None)
     monkeypatch.setattr(app_mod, "deliver", lambda *args, **kwargs: delivered.append((args, kwargs)))
     dictation = app_mod.Dictation(cfg)
@@ -140,7 +178,9 @@ def test_on_result_failure_falls_back_to_delivery(monkeypatch):
 
     cfg = dict(DEFAULTS, beep=False, paste=True)
     delivered = []
-    monkeypatch.setattr(app_mod, "record_audio", lambda cfg, stop: (np.zeros(1600, dtype=np.float32), True))
+    monkeypatch.setattr(
+        app_mod, "record_audio", lambda cfg, stop, on_level=None: (np.zeros(1600, dtype=np.float32), True)
+    )
     monkeypatch.setattr(app_mod, "beep", lambda *args, **kwargs: None)
     monkeypatch.setattr(app_mod, "deliver", lambda *args, **kwargs: delivered.append((args, kwargs)))
     dictation = app_mod.Dictation(cfg)

@@ -61,6 +61,7 @@
 
 ## 最新动态
 
+- **0.5.0** —— 悬浮小组件现在基于 **Qt (PySide6)**，采用真正的**液态玻璃**表面：它会捕获背后的桌面并进行模糊和折射，波形和光晕会跟随真实的麦克风音量与光标移动。可以在 `config.json` 新增的 `glass` 部分调整外观；审阅面板的视觉也做了打磨。
 - **0.4.5** —— 小组件现在会打开一个**液态玻璃审阅面板**，显示转写文字，让你在**复制**或**粘贴**前先编辑。关闭小组件时，听写仍像以前一样自动粘贴。项目现在完全通用：用说话代替打字，适用于任何应用。
 - **0.4.4** —— 用小写输入命令：`justsayit setup`、`justsayit run`、`justsayit widget`。大写的 `JustSayIt` 仍然可用。
 - **0.4.3** —— `justsayit setup` 现在会询问**开始录音的热键**，并列出选项（默认 `Ctrl+Alt+D`，另有 `Ctrl+Alt+Space`、`Ctrl+Alt+J`、`Ctrl+Alt+K`、`Ctrl+Alt+U`、`Ctrl+Alt+X`），完成后还会显示所选热键。也可以直接传入 `--hotkey "ctrl+alt+space"`。
@@ -202,7 +203,7 @@ justsayit config --open
 
 ### 悬浮小组件（可选）
 
-小组件是一张始终可见的液态玻璃卡片，用 Tkinter 绘制（不需要外部图片或新依赖）：
+小组件是一张始终可见的液态玻璃卡片，使用 Qt (PySide6) 渲染：它会捕获背后的桌面并进行模糊和折射，还会跟随光标和真实的麦克风音量：
 
 | 状态 | 外观 | 标题 |
 | --- | --- | --- |
@@ -212,7 +213,7 @@ justsayit config --open
 | 未检测到 | 石板灰闪烁 | `Nothing detected` |
 | 审阅 | 展开的玻璃面板，带可编辑文字和按钮 | `Review & copy` |
 
-在 Windows 10/11 上，卡片会请求 DWM 在窗口后方启用亚克力模糊；其他系统（或 API 不可用时）直接使用绘制的渐变。你选择的界面语言会用于所有标签。
+卡片背后的桌面仅在小组件区域捕获（限制频率）并就地模糊；非 Windows 系统或无法捕获时，使用程序生成的玻璃渐变。在 Windows 10 2004+ 上，小组件会将自身排除在捕获之外，使玻璃不会捕到自己的画面。你选择的界面语言会用于所有标签。
 
 - **点击麦克风** 开始录音；再次点击（或停顿）结束。
 - 转写完成后，小组件会展开为**审阅面板**：随意编辑文字，然后：
@@ -235,7 +236,7 @@ justsayit config --set widget=true
 justsayit run --widget
 ```
 
-> 小组件使用 Windows 版 Python 自带的 Tkinter。在缺少 Tk 的极简安装中，只使用全局热键即可（`justsayit doctor` 会给出警告）。
+> 小组件使用 Qt (PySide6)，它作为 `justsayit` 的常规依赖安装。如果 Qt 无法启动（`justsayit doctor` 会警告），请只使用全局热键。
 
 ### 在任何应用中使用
 
@@ -312,7 +313,8 @@ justsayit config --set model=medium --set hotkey="ctrl+shift+d"
 | `src/justsayit/i18n.py` + `locales/` | 可翻译的界面消息（英语回退） |
 | `src/justsayit/output.py` | 粘贴、键入、提示音和 CLI 发送 |
 | `src/justsayit/focus.py` | 记住最后一个外部窗口并在 `Ctrl+V` 前恢复焦点 |
-| `src/justsayit/widget.py` | Tkinter 液态玻璃小组件：点击/拖动/菜单、带可编辑文字的审阅面板、复制/粘贴 |
+| `src/justsayit/widget.py` + `qt_widget.py` | 浮动小组件入口与 Qt 界面：点击/拖动/菜单、带可编辑文字的审阅面板、复制/粘贴 |
+| `src/justsayit/material_engine.py` + `glass_config.py` + `backdrop.py` | 液态玻璃渲染器：实时桌面背景、模糊/折射、材质设置 |
 | `src/justsayit/cli.py` | `run`、`widget`、`once`、`file`、`devices`、`config`、`autostart`、`doctor`、`setup` |
 
 ## 开发
@@ -340,7 +342,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # 构建 .exe
 | 无法粘贴到当前应用 | 光标不在文本框内，或应用/终端不支持 `Ctrl+V`：改用 `shift+insert`/`type`。如果目标应用以管理员身份运行，JustSayIt 也必须以管理员身份运行。 |
 | 小组件粘贴到错误位置 | 焦点会回到点击前最后活动的窗口；如果它已关闭或最小化，文字会落到当前窗口。开启小组件时，点击粘贴前先在审阅面板中检查文字。 |
 | 转写有错字 | 开启小组件时，在复制/粘贴前于审阅面板中修改。否则使用更大的模型，或把词汇加入 `initial_prompt`。 |
-| 小组件打不开 | Python 缺少 Tkinter（`justsayit doctor` 会警告）；使用全局热键，或重新安装带 Tcl/Tk 的 Python。 |
+| 小组件打不开 | Qt (PySide6) 无法启动（`justsayit doctor` 会警告）；请重新安装应用或运行 `pip install PySide6`，或使用全局热键。 |
 | 听不到声音 | 运行 `justsayit devices` 并设置 `device`；试试 `vad_aggressiveness: 1`。 |
 | 说话被截断 | 增大 `silence_ms`（例如 1500）。 |
 | 识别错词 | 使用 `model: medium`，并把专业词汇加入 `initial_prompt`。 |

@@ -35,6 +35,9 @@ class Dictation:
         # Optional preview hook (the widget): receives the transcript and returns
         # True when it took over delivery (editing before copy/paste).
         self.on_result = on_result
+        # Optional live microphone levels hook (the widget): receives (peak, rms)
+        # in 0..1 while recording so the waveform and glow follow the voice.
+        self.on_level: Callable[[float, float], None] | None = None
         self.busy = False
         self.stop_event = threading.Event()
         self._lock = threading.Lock()
@@ -52,6 +55,13 @@ class Dictation:
         """Download/load the model before accepting the first hotkey press."""
         self.transcriber.load()
 
+    def _report_level(self, peak: float, rms: float) -> None:
+        if self.on_level is not None:
+            try:
+                self.on_level(peak, rms)
+            except Exception:
+                pass
+
     # ---------------------------------------------------------------- dictation
     def listen(
         self,
@@ -64,7 +74,7 @@ class Dictation:
         log(t("log.listening"))
         self._set_state(LISTENING)
         try:
-            audio, ok = record_audio(self.cfg, self.stop_event)
+            audio, ok = record_audio(self.cfg, self.stop_event, on_level=self._report_level)
         finally:
             self._set_state(IDLE)
         if not ok or audio is None:

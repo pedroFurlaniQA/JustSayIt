@@ -61,6 +61,7 @@
 
 ## Quoi de neuf
 
+- **0.5.0** — le widget flottant tourne maintenant sur **Qt (PySide6)** avec une vraie surface **liquid glass** : il capture le bureau derrière lui, le floute et le réfracte, et la forme d'onde et la lueur suivent les niveaux réels du micro et le curseur. Réglez le rendu dans la nouvelle section `glass` de `config.json` ; la boîte de relecture a aussi été peaufinée.
 - **0.4.5** — le widget ouvre maintenant une **boîte de relecture en verre liquide** avec la transcription pour que vous puissiez la modifier avant **Copier** ou **Coller**. Widget désactivé, la dictée colle automatiquement comme avant. Le projet est désormais totalement générique : parlez au lieu de taper, dans n'importe quelle application.
 - **0.4.4** — tapez la commande en minuscules : `justsayit setup`, `justsayit run`, `justsayit widget`. La forme majuscule `JustSayIt` fonctionne toujours.
 - **0.4.3** — `justsayit setup` demande maintenant le **raccourci pour commencer l'enregistrement** avec une liste d'options (`Ctrl+Alt+D` par défaut, `Ctrl+Alt+Space`, `Ctrl+Alt+J`, `Ctrl+Alt+K`, `Ctrl+Alt+U`, `Ctrl+Alt+X`) et l'affiche à la fin. Vous pouvez aussi passer `--hotkey "ctrl+alt+space"`.
@@ -202,7 +203,7 @@ Pendant l'enregistrement :
 
 ### Widget flottant (optionnel)
 
-Le widget est une carte en verre liquide toujours visible, dessinée avec Tkinter (sans images externes ni dépendances supplémentaires) :
+Le widget est une carte en verre liquide toujours visible, rendue avec Qt (PySide6) : elle capture le bureau derrière elle, le floute et le réfracte, et réagit au curseur et aux niveaux réels du microphone :
 
 | État | Aspect | Titre |
 | --- | --- | --- |
@@ -212,7 +213,7 @@ Le widget est une carte en verre liquide toujours visible, dessinée avec Tkinte
 | Rien détecté | flash gris ardoise | `Rien détecté` |
 | Relecture | boîte en verre agrandie avec texte modifiable et boutons | `Relire et copier` |
 
-Sous Windows 10/11, la carte demande à DWM le flou acrylique derrière la fenêtre ; ailleurs (ou si l'API n'est pas disponible), le dégradé peint est utilisé tel quel. La langue d'interface choisie s'applique à tous les libellés.
+Le bureau derrière la carte est capturé uniquement dans la zone du widget (avec limitation de fréquence) et flouté sur place ; hors Windows ou quand la capture n'est pas disponible, un dégradé de verre procédural est utilisé. Sous Windows 10 2004+, le widget s'exclut de la capture pour que le verre ne prenne jamais sa propre image. La langue d'interface choisie s'applique à tous les libellés.
 
 - **Cliquez sur le micro** pour commencer à enregistrer ; cliquez de nouveau (ou faites silence) pour arrêter.
 - Quand la transcription est prête, le widget s'agrandit en **boîte de relecture** : modifiez le texte librement, puis :
@@ -235,7 +236,7 @@ justsayit config --set widget=true
 justsayit run --widget
 ```
 
-> Le widget utilise le Tkinter fourni avec Python sous Windows. Sur une installation minimale sans Tk, utilisez seulement le raccourci global (`justsayit doctor` vous prévient).
+> Le widget utilise Qt (PySide6), installé comme dépendance normale de `justsayit`. Si Qt ne démarre pas (`justsayit doctor` vous prévient), utilisez seulement le raccourci global.
 
 ### Dans n'importe quelle application
 
@@ -312,7 +313,8 @@ justsayit config --set model=medium --set hotkey="ctrl+shift+d"
 | `src/justsayit/i18n.py` + `locales/` | Messages traduisibles de l'interface (anglais en secours) |
 | `src/justsayit/output.py` | Collage, saisie, bips et envoi par CLI |
 | `src/justsayit/focus.py` | Retenir la dernière fenêtre externe et rendre le focus avant `Ctrl+V` |
-| `src/justsayit/widget.py` | Widget en verre liquide Tkinter : clic/glisser/menu, boîte de relecture avec texte modifiable, Copier/Coller |
+| `src/justsayit/widget.py` + `qt_widget.py` | Point d'entrée du widget flottant et interface Qt : clic/glisser/menu, boîte de relecture avec texte modifiable, Copier/Coller |
+| `src/justsayit/material_engine.py` + `glass_config.py` + `backdrop.py` | Moteur de verre liquide : fond d'écran réel, flou/réfraction, réglages du matériau |
 | `src/justsayit/cli.py` | `run`, `widget`, `once`, `file`, `devices`, `config`, `autostart`, `doctor`, `setup` |
 
 ## Développement
@@ -340,7 +342,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # génère le .exe
 | Ne colle pas dans l'application active | Curseur hors du champ de texte, ou application/terminal sans `Ctrl+V` : utilisez `shift+insert`/`type`. Si l'application cible tourne en administrateur, JustSayIt aussi. |
 | Le widget colle au mauvais endroit | Le focus revient à la dernière fenêtre active avant le clic ; si elle a été fermée/réduite, le texte arrive dans la fenêtre actuelle. Widget activé, vérifiez le texte dans la boîte de relecture avant de cliquer sur Coller. |
 | La transcription comporte une erreur | Widget activé, modifiez-la dans la boîte de relecture avant Copier/Coller. Sinon, utilisez un modèle plus grand ou ajoutez des termes dans `initial_prompt`. |
-| Le widget ne s'ouvre pas | Tkinter manque dans Python (`justsayit doctor` prévient) ; utilisez le raccourci global ou réinstallez Python avec Tcl/Tk. |
+| Le widget ne s'ouvre pas | Qt (PySide6) n'a pas pu démarrer (`justsayit doctor` prévient) ; réinstallez l'application ou exécutez `pip install PySide6`, ou utilisez le raccourci global. |
 | N'entend rien | `justsayit devices` puis définissez `device` ; essayez `vad_aggressiveness: 1`. |
 | Coupe la parole en plein milieu | Augmentez `silence_ms` (p. ex. 1500). |
 | Mots erronés | Utilisez `model: medium` et ajoutez des termes dans `initial_prompt`. |

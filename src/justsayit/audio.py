@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -76,12 +77,34 @@ def trim_silence(audio: np.ndarray, rate: int, frame_ms: int) -> np.ndarray:
     return audio[start * frame : end * frame]
 
 
-def record_audio(cfg: dict[str, Any], stop_event: threading.Event) -> tuple[np.ndarray | None, bool]:
+def frame_levels(data: Any) -> tuple[float, float]:
+    """Visual peak/RMS levels (0..1) for one int16 audio frame.
+
+    The raw speech values are small (RMS around 0.02-0.2 of full scale), so
+    they are lifted into a range that is pleasant for waveform bars and glow.
+    """
+    samples = np.asarray(data, dtype=np.float32).reshape(-1) / 32768.0
+    if samples.size == 0:
+        return 0.0, 0.0
+    peak = float(np.max(np.abs(samples)))
+    rms = float(np.sqrt(np.mean(samples * samples)))
+    return min(1.0, peak * 1.5), min(1.0, rms * 5.0)
+
+
+def record_audio(
+    cfg: dict[str, Any],
+    stop_event: threading.Event,
+    on_level: Callable[[float, float], None] | None = None,
+) -> tuple[np.ndarray | None, bool]:
     """Record until the VAD detects the end of speech.
 
     Stops when: speech was heard followed by ``silence_ms`` of silence, the
     hotkey was pressed again (``stop_event``), nobody spoke within
     ``start_timeout_s`` or ``max_record_s`` was reached.
+
+    ``on_level`` (optional) is called from the recording thread about every
+    50 ms with ``(peak, rms)`` visual levels in 0..1, so the widget can drive
+    its waveform and glass glow from the real microphone.
 
     Returns ``(audio_float32, heard_speech)``; ``audio`` is ``None`` if nothing
     was spoken.
@@ -98,6 +121,7 @@ def record_audio(cfg: dict[str, Any], stop_event: threading.Event) -> tuple[np.n
     speech_samples = 0
     silent_tail_ms = 0.0
     started = time.monotonic()
+    last_level_at = 0.0
 
     with sd.InputStream(
         samplerate=rate,
@@ -113,6 +137,13 @@ def record_audio(cfg: dict[str, Any], stop_event: threading.Event) -> tuple[np.n
             raw = data.tobytes()
             frames.append(raw)
             now = time.monotonic()
+
+            if on_level is not None and now - last_level_at >= 0.05:
+                last_level_at = now
+                try:
+                    on_level(*frame_levels(data))
+                except Exception:
+                    pass
 
             if vad.is_speech(raw):
                 heard_speech = True

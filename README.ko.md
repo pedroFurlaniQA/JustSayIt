@@ -61,6 +61,7 @@
 
 ## 새로운 소식
 
+- **0.5.0** —— 플로팅 위젯이 이제 **Qt (PySide6)** 기반으로 실제 **리퀴드 글래스** 표면을 사용합니다. 뒤에 있는 데스크통을 캐처해 흐림과 굴절을 적용하고, 파형과 빛은 실제 마이크 음량과 커서를 따라갑니다. `config.json`의 새로운 `glass` 섹션에서 모양을 조정할 수 있으며, 검토 상자의 시각도 다듬었습니다.
 - **0.4.5** —— 위젯이 이제 **리퀴드 글래스 검토 상자**를 열어 받아쓴 내용을 보여 주므로 **복사**나 **붙여넣기** 전에 텍스트를 편집할 수 있습니다. 위젯을 끄면 받아쓰기는 예전처럼 자동으로 붙여 넣습니다. 프로젝트가 이제 완전히 범용적입니다: 타이핑 대신 말하기, 어떤 앱에서든.
 - **0.4.4** —— 명령을 소문자로 입력하세요: `justsayit setup`, `justsayit run`, `justsayit widget`. 대문자 `JustSayIt`도 계속 작동합니다.
 - **0.4.3** —— `justsayit setup`이 이제 **녹음 시작 단축키**를 목록에서 고르게 합니다(기본 `Ctrl+Alt+D`, 그 외 `Ctrl+Alt+Space`, `Ctrl+Alt+J`, `Ctrl+Alt+K`, `Ctrl+Alt+U`, `Ctrl+Alt+X`). 완료할 때 선택한 단축키도 보여 줍니다. `--hotkey "ctrl+alt+space"`로 바로 지정할 수도 있습니다.
@@ -202,7 +203,7 @@ justsayit config --open
 
 ### 플로팅 위젯 (선택)
 
-위젯은 항상 보이는 리퀴드 글래스 카드로, Tkinter로 그립니다(외부 이미지나 추가 의존성 없음):
+위젯은 항상 보이는 리퀴드 글래스 카드로, Qt (PySide6)로 렌더링합니다. 뒤에 있는 데스크통을 캐처해 흐림과 굴절을 적용하고, 커서와 실제 마이크 음량에 반응합니다:
 
 | 상태 | 모습 | 제목 |
 | --- | --- | --- |
@@ -212,7 +213,7 @@ justsayit config --open
 | 감지 안 됨 | 슬레이트 회색 번쩍임 | `Nothing detected` |
 | 검토 | 편집 가능한 텍스트와 버튼이 있는 확장된 유리 상자 | `Review & copy` |
 
-Windows 10/11에서는 카드가 DWM에 창 뒤의 아크릴 블러를 요청합니다. 다른 환경(또는 API를 쓸 수 없을 때)에서는 그린 그라데이션을 그대로 사용합니다. 선택한 인터페이스 언어가 모든 라벨에 쓰입니다.
+카드 뒤의 데스크통은 위젯 영역에서만(주기 제한) 캐처되어 그자리에서 흐리게 처리됩니다. Windows가 아니거나 캐처가 사용 부능한 환경에서는 절차적으로 생성한 글래스 그라데이션을 사용합니다. Windows 10 2004+ 에서는 위젯이 자신을 캐처에서 제외하므로 글래스가 자신의 이미지를 잡지 않습니다. 선택한 인터페이스 언어가 모든 라벨에 사용됩니다.
 
 - **마이크 클릭**으로 녹음을 시작하고, 다시 클릭하거나 멈추면 끝납니다.
 - 받아쓰기가 끝나면 위젯이 **검토 상자**로 펼쳐집니다: 텍스트를 자유롭게 편집한 뒤:
@@ -235,7 +236,7 @@ justsayit config --set widget=true
 justsayit run --widget
 ```
 
-> 위젯은 Windows용 Python에 포함된 Tkinter를 사용합니다. Tk가 없는 최소 설치에서는 전역 단축키만 사용하세요(`justsayit doctor`가 경고합니다).
+> 위젯은 `justsayit`의 일반 의존성으로 설치되는 Qt (PySide6)를 사용합니다. Qt가 시작되지 않으면(`justsayit doctor`가 경고) 전역 단축키만 사용하세요.
 
 ### 어떤 앱에서든
 
@@ -312,7 +313,8 @@ justsayit config --set model=medium --set hotkey="ctrl+shift+d"
 | `src/justsayit/i18n.py` + `locales/` | 번역 가능한 인터페이스 메시지 (영어 대체) |
 | `src/justsayit/output.py` | 붙여넣기, 타이핑, 알림음, CLI 전달 |
 | `src/justsayit/focus.py` | 마지막 외부 창을 기억하고 `Ctrl+V` 전에 포커스 복원 |
-| `src/justsayit/widget.py` | Tkinter 리퀴드 글래스 위젯: 클릭/드래그/메뉴, 편집 가능한 텍스트가 있는 검토 상자, 복사/붙여넣기 |
+| `src/justsayit/widget.py` + `qt_widget.py` | 플로팅 위젯 진입점과 Qt UI: 클릭/드래그/메뉴, 편집 가능한 텍스트가 있는 검토 상자, 복사/붙여넣기 |
+| `src/justsayit/material_engine.py` + `glass_config.py` + `backdrop.py` | 리퀴드 글래스 렌더러: 실시간 데스크통 배경, 흐림/굴절, 재질 설정 |
 | `src/justsayit/cli.py` | `run`, `widget`, `once`, `file`, `devices`, `config`, `autostart`, `doctor`, `setup` |
 
 ## 개발
@@ -340,7 +342,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # .exe 빌드
 | 입력창에 붙여 넣어지지 않음 | 커서가 텍스트 입력란 밖에 있거나 앱/터미널이 `Ctrl+V`를 지원하지 않음: `shift+insert`/`type`을 사용하세요. 대상 앱을 관리자로 실행한다면 JustSayIt도 관리자로 실행해야 합니다. |
 | 위젯이 엉뚱한 곳에 붙여 넣음 | 포커스가 클릭 전 마지막 활성 창으로 돌아갑니다. 그 창이 닫혔거나 최소화되었다면 현재 창에 들어갑니다. 위젯을 켰다면 붙여넣기를 누르기 전에 검토 상자에서 텍스트를 확인하세요. |
 | 받아쓴 내용에 오타가 있음 | 위젯을 켰다면 복사/붙여넣기 전에 검토 상자에서 편집하세요. 아니면 더 큰 모델을 쓰거나 `initial_prompt`에 용어를 추가하세요. |
-| 위젯이 열리지 않음 | Python에 Tkinter가 없음(`justsayit doctor`가 경고); 전역 단축키를 쓰거나 Tcl/Tk가 포함된 Python을 다시 설치하세요. |
+| 위젯이 열리지 않음 | Qt (PySide6)를 시작할 수 없음(`justsayit doctor`가 경고); 앱을 다시 설치하거나 `pip install PySide6`를 실행하거나 전역 단축키를 사용하세요. |
 | 아무것도 못 들음 | `justsayit devices`로 확인하고 `device`를 설정하세요. `vad_aggressiveness: 1`도 시도해 보세요. |
 | 말이 중간에 잘림 | `silence_ms`를 늘리세요(예: 1500). |
 | 단어를 틀림 | `model: medium`을 쓰고 용어를 `initial_prompt`에 추가하세요. |

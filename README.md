@@ -59,6 +59,7 @@
 
 ## What's new
 
+- **0.5.0** — the floating widget now runs on **Qt (PySide6)** with a real **liquid glass** surface: it captures the desktop behind it, blurs and refracts it, and its waveform and glow follow the real microphone levels and the cursor. Tune the look in the new `glass` section of `config.json`; the review box also got a visual polish.
 - **0.4.5** — the widget now opens a **liquid-glass review box** with the transcript so you can edit it before **Copy** or **Paste**. With the widget off, dictation keeps auto-pasting as before. The project is now fully generic: speak instead of typing, in any app.
 - **0.4.4** — type the command in lowercase: `justsayit setup`, `justsayit run`, `justsayit widget`. The capitalized `JustSayIt` still works.
 - **0.4.3** — `justsayit setup` now asks for the **recording hotkey** with a list of options (`Ctrl+Alt+D` default, `Ctrl+Alt+Space`, `Ctrl+Alt+J`, `Ctrl+Alt+K`, `Ctrl+Alt+U`, `Ctrl+Alt+X`) and shows it when setup finishes. You can also pass `--hotkey "ctrl+alt+space"`.
@@ -200,7 +201,7 @@ During recording:
 
 ### Floating widget (optional)
 
-The widget is an always-visible liquid-glass card drawn with Tkinter (no external images or new dependencies):
+The widget is an always-visible liquid-glass card rendered with Qt (PySide6): it captures the desktop behind it, blurs and refracts it, and reacts to the cursor and live microphone levels:
 
 | State | Look | Title |
 | --- | --- | --- |
@@ -210,7 +211,7 @@ The widget is an always-visible liquid-glass card drawn with Tkinter (no externa
 | Nothing detected | slate grey flash | `Nothing detected` |
 | Review | expanded glass box with editable text and buttons | `Review & copy` |
 
-On Windows 10/11 the card asks DWM for acrylic blur behind the window; elsewhere (or if the API is unavailable) the painted gradient is used as-is. The interface language you chose is used for every label.
+The desktop behind the card is captured only in the widget area (throttled) and blurred in place; on non-Windows systems or when capture is unavailable, a procedural glass gradient is used. On Windows 10 2004+ the widget excludes itself from the capture so the glass never grabs its own image. The interface language you chose is used for every label.
 
 - **Click the mic** to start recording; click again (or pause) to stop.
 - When the transcript is ready, the widget expands into the **review box**: edit the text freely, then:
@@ -233,7 +234,7 @@ justsayit config --set widget=true
 justsayit run --widget
 ```
 
-> The widget uses the Tkinter bundled with the Windows Python. On minimal installs without Tk, use the global hotkey only (`justsayit doctor` warns you).
+> The widget uses Qt (PySide6), installed as a regular dependency of `justsayit`. If Qt cannot start (`justsayit doctor` warns you), use the global hotkey only.
 
 ### In any app
 
@@ -310,7 +311,8 @@ justsayit config --set model=medium --set hotkey="ctrl+shift+d"
 | `src/justsayit/i18n.py` + `locales/` | Translatable interface messages (English fallback) |
 | `src/justsayit/output.py` | Paste, type, beeps and CLI delivery |
 | `src/justsayit/focus.py` | Remember the last external window and restore focus before `Ctrl+V` |
-| `src/justsayit/widget.py` | Tkinter liquid-glass widget: click/drag/menu, review box with editable text, Copy/Paste |
+| `src/justsayit/widget.py` + `qt_widget.py` | Floating widget entry point and Qt UI: click/drag/menu, review box with editable text, Copy/Paste |
+| `src/justsayit/material_engine.py` + `glass_config.py` + `backdrop.py` | Liquid-glass renderer: live desktop backdrop, blur/refraction, material settings |
 | `src/justsayit/cli.py` | `run`, `widget`, `once`, `file`, `devices`, `config`, `autostart`, `doctor`, `setup` |
 
 ## Development
@@ -338,7 +340,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # builds the .exe
 | Does not paste into the focused app | Cursor outside the text field, or an app/terminal without `Ctrl+V`: use `shift+insert`/`type`. If the target app runs as administrator, JustSayIt must too. |
 | Widget pastes in the wrong place | The focus goes back to the last active window before the click; if it was closed/minimized, the text lands in the current window. With the widget on, check the text in the review box before clicking Paste. |
 | Transcript has a typo | With the widget on, edit it in the review box before Copy/Paste. Otherwise use a bigger model or add terms to `initial_prompt`. |
-| Widget does not open | Tkinter is missing from Python (`justsayit doctor` warns); use the global hotkey or reinstall Python with Tcl/Tk. |
+| Widget does not open | Qt (PySide6) could not start (`justsayit doctor` warns); reinstall the app or run `pip install PySide6`, or use the global hotkey. |
 | Hears nothing | Run `justsayit devices` and set `device`; try `vad_aggressiveness: 1`. |
 | Cuts speech in the middle | Increase `silence_ms` (e.g. 1500). |
 | Wrong words | Use `model: medium` and add terms to `initial_prompt`. |

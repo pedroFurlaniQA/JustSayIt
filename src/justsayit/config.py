@@ -17,6 +17,7 @@ DEFAULTS: dict[str, Any] = {
     "hotkey": "ctrl+alt+d",
     "suppress_hotkey": True,
     "widget": False,
+    "glass": {},
     "model": "small.en",
     "language": "en",
     "device": None,

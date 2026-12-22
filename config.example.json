@@ -3,6 +3,7 @@
   "hotkey": "ctrl+alt+d",
   "suppress_hotkey": true,
   "widget": false,
+  "glass": {},
   "model": "small.en",
   "language": "en",
   "device": null,

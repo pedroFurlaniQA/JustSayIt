@@ -61,6 +61,7 @@
 
 ## Neuigkeiten
 
+- **0.5.0** — das schwebende Widget läuft jetzt auf **Qt (PySide6)** mit einer echten **Liquid-Glass**-Oberfläche: Es erfasst den Desktop dahinter, blendet ihn weich und bricht ihn, und Wellenform sowie Leuchten folgen den echten Mikrofonpegeln und dem Cursor. Das Aussehen lässt sich im neuen Abschnitt `glass` der `config.json` einstellen; die Prüf-Box wurde ebenfalls optisch überarbeitet.
 - **0.4.5** — das Widget öffnet jetzt eine **Prüf-Box aus flüssigem Glas** mit dem Transkript, damit du den Text vor **Kopieren** oder **Einfügen** bearbeiten kannst. Bei ausgeschaltetem Widget fügt das Diktat weiterhin automatisch ein wie bisher. Das Projekt ist jetzt vollständig allgemein: sprechen statt tippen, in jeder App.
 - **0.4.4** — tippe den Befehl klein: `justsayit setup`, `justsayit run`, `justsayit widget`. Die großgeschriebene Form `JustSayIt` funktioniert weiterhin.
 - **0.4.3** — `justsayit setup` fragt jetzt nach dem **Hotkey zum Starten der Aufnahme** mit einer Liste von Optionen (`Ctrl+Alt+D` als Standard, `Ctrl+Alt+Space`, `Ctrl+Alt+J`, `Ctrl+Alt+K`, `Ctrl+Alt+U`, `Ctrl+Alt+X`) und zeigt ihn am Ende an. Du kannst auch `--hotkey "ctrl+alt+space"` übergeben.
@@ -202,7 +203,7 @@ Während der Aufnahme:
 
 ### Schwebendes Widget (optional)
 
-Das Widget ist eine immer sichtbare Karte aus flüssigem Glas, gezeichnet mit Tkinter (keine externen Bilder oder neuen Abhängigkeiten):
+Das Widget ist eine immer sichtbare Karte aus flüssigem Glas, gerendert mit Qt (PySide6): Sie erfasst den Desktop dahinter, blendet ihn weich, bricht ihn und reagiert auf Cursor und echte Mikrofonpegel:
 
 | Zustand | Aussehen | Titel |
 | --- | --- | --- |
@@ -212,7 +213,7 @@ Das Widget ist eine immer sichtbare Karte aus flüssigem Glas, gezeichnet mit Tk
 | Nichts erkannt | schiefergrauer Blitz | `Nichts erkannt` |
 | Prüfen | erweiterte Glas-Box mit editierbarem Text und Buttons | `Prüfen & kopieren` |
 
-Unter Windows 10/11 bittet die Karte DWM um Acryl-Unschärfe hinter dem Fenster; anderswo (oder wenn die API nicht verfügbar ist) wird der gemalte Verlauf unverändert verwendet. Die gewählte Oberflächensprache gilt für alle Beschriftungen.
+Der Desktop hinter der Karte wird nur im Widget-Bereich erfasst (gedrosselt) und direkt dort weichgezeichnet; auf Nicht-Windows-Systemen oder wenn die Erfassung nicht verfügbar ist, wird ein prozeduraler Glasverlauf verwendet. Unter Windows 10 2004+ schließt sich das Widget von der Erfassung aus, damit das Glas nie sein eigenes Bild aufnimmt. Die gewählte Oberflächensprache gilt für alle Beschriftungen.
 
 - **Aufs Mikro klicken** zum Aufnehmen; erneut klicken (oder Stille) beendet die Aufnahme.
 - Wenn das Transkript fertig ist, klappt das Widget zur **Prüf-Box** auf: Bearbeite den Text frei und dann:
@@ -235,7 +236,7 @@ justsayit config --set widget=true
 justsayit run --widget
 ```
 
-> Das Widget nutzt das Tkinter, das mit Python unter Windows geliefert wird. Bei minimalen Installationen ohne Tk nutze nur den globalen Hotkey (`justsayit doctor` warnt).
+> Das Widget nutzt Qt (PySide6), das als normale Abhängigkeit von `justsayit` installiert wird. Wenn Qt nicht startet (`justsayit doctor` warnt), nutze nur den globalen Hotkey.
 
 ### In jeder App
 
@@ -312,7 +313,8 @@ justsayit config --set model=medium --set hotkey="ctrl+shift+d"
 | `src/justsayit/i18n.py` + `locales/` | Übersetzbare Oberflächentexte (Englisch als Rückfall) |
 | `src/justsayit/output.py` | Einfügen, Tippen, Signaltöne und CLI-Versand |
 | `src/justsayit/focus.py` | Letztes externes Fenster merken und Fokus vor `Ctrl+V` zurückholen |
-| `src/justsayit/widget.py` | Tkinter-Widget aus flüssigem Glas: Klick/Ziehen/Menü, Prüf-Box mit editierbarem Text, Kopieren/Einfügen |
+| `src/justsayit/widget.py` + `qt_widget.py` | Einstieg des schwebenden Widgets und Qt-Oberfläche: Klick/Ziehen/Menü, Prüf-Box mit editierbarem Text, Kopieren/Einfügen |
+| `src/justsayit/material_engine.py` + `glass_config.py` + `backdrop.py` | Liquid-Glass-Renderer: echter Desktop-Hintergrund, Unschärfe/Brechung, Materialeinstellungen |
 | `src/justsayit/cli.py` | `run`, `widget`, `once`, `file`, `devices`, `config`, `autostart`, `doctor`, `setup` |
 
 ## Entwicklung
@@ -340,7 +342,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # baut die .exe
 | Fügt nicht in die aktive App ein | Cursor nicht im Textfeld oder App/Terminal ohne `Ctrl+V`: `shift+insert`/`type` nutzen. Läuft die Ziel-App als Administrator, muss JustSayIt das auch. |
 | Widget fügt an falscher Stelle ein | Der Fokus geht an das zuletzt aktive Fenster vor dem Klick zurück; wurde es geschlossen/minimiert, landet der Text im aktuellen Fenster. Widget an: Text vor dem Klick auf Einfügen in der Prüf-Box prüfen. |
 | Transkript enthält einen Tippfehler | Widget an: vor Kopieren/Einfügen in der Prüf-Box bearbeiten. Sonst ein größeres Modell nutzen oder Begriffe in `initial_prompt` ergänzen. |
-| Widget öffnet nicht | Tkinter fehlt in Python (`justsayit doctor` warnt); globalen Hotkey nutzen oder Python mit Tcl/Tk neu installieren. |
+| Widget öffnet nicht | Qt (PySide6) konnte nicht starten (`justsayit doctor` warnt); installiere die App neu oder führe `pip install PySide6` aus, oder nutze den globalen Hotkey. |
 | Hört nichts | `justsayit devices` und `device` setzen; `vad_aggressiveness: 1` testen. |
 | Schneidet Sprache ab | `silence_ms` erhöhen (z. B. 1500). |
 | Falsche Wörter | `model: medium` nutzen und Begriffe in `initial_prompt` ergänzen. |
